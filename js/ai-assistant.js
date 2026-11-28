@@ -5,6 +5,9 @@
 
     if (document.getElementById('ai-chat-toggle')) return;
 
+    const isTouchDevice = () =>
+        window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+
     const language = (document.documentElement.lang || 'en').slice(0, 2);
     const messages = {
         de: {
@@ -45,17 +48,139 @@
 
     const style = document.createElement('style');
     style.textContent = `
-        .ai-chat-log { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; font-size: 0.9rem; line-height: 1.45; }
+        @keyframes aiOrbitSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Izolovan toggle dugme: ne menja spoljne koordinate niti utice na dugme pored */
+        #ai-chat-toggle {
+            position: relative;
+            overflow: visible;
+            isolation: isolate;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        /* Rotirajuci futuristicki sjaj duz obima */
+        #ai-chat-toggle::before {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            padding: 2px;
+            background: conic-gradient(
+                from 0deg,
+                rgba(0, 212, 255, 0.05) 0deg,
+                rgba(0, 212, 255, 0.9) 65deg,
+                rgba(139, 92, 246, 0.85) 130deg,
+                rgba(0, 212, 255, 0.12) 220deg,
+                rgba(0, 212, 255, 0.05) 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: aiOrbitSpin 6s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Suptilni ambijentalni sjaj iza ivice */
+        #ai-chat-toggle::after {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            box-shadow: 0 0 14px rgba(0, 212, 255, 0.28), 0 0 22px rgba(139, 92, 246, 0.14);
+            pointer-events: none;
+            z-index: -1;
+            transition: box-shadow 0.25s ease;
+        }
+
+        #ai-chat-toggle:hover {
+            transform: scale(1.06);
+        }
+
+        #ai-chat-toggle:hover::before {
+            animation-duration: 3s;
+        }
+
+        #ai-chat-toggle:hover::after {
+            box-shadow: 0 0 18px rgba(0, 212, 255, 0.55), 0 0 28px rgba(139, 92, 246, 0.25);
+        }
+
+        #ai-chat-toggle img {
+            position: relative;
+            z-index: 2;
+            border-radius: 50%;
+        }
+
+        .ai-chat-log {
+            max-height: 260px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            -webkit-overflow-scrolling: touch;
+        }
         .ai-msg { padding: 8px 10px; border-radius: 6px; word-wrap: break-word; }
         .ai-msg--bot { background: rgba(0, 212, 255, 0.08); border-left: 2px solid #00d4ff; }
         .ai-msg--user { background: rgba(255, 255, 255, 0.08); align-self: flex-end; text-align: right; }
         .ai-quick-prompts { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-        .ai-chip { background: transparent; border: 1px solid rgba(0, 212, 255, 0.4); color: inherit; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+        .ai-chip { background: transparent; border: 1px solid rgba(0, 212, 255, 0.4); color: inherit; font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
         .ai-chip:hover { background: rgba(0, 212, 255, 0.15); }
         .ai-input-row { display: flex; gap: 6px; }
-        .ai-input { flex: 1; padding: 7px 10px; border-radius: 4px; border: 1px solid rgba(0, 212, 255, 0.35); background: rgba(0, 0, 0, 0.35); color: inherit; font-size: 0.85rem; }
-        .ai-send-btn { padding: 7px 12px; border-radius: 4px; border: 1px solid #00d4ff; background: rgba(0, 212, 255, 0.15); color: inherit; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+        .ai-input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(0, 212, 255, 0.35); background: rgba(0, 0, 0, 0.35); color: inherit; font-size: 0.9rem; }
+        .ai-send-btn { padding: 8px 12px; border-radius: 4px; border: 1px solid #00d4ff; background: rgba(0, 212, 255, 0.15); color: inherit; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
         .ai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Smartphone optimizacija: vise prostora za citanje i manje guzve */
+        @media (max-width: 640px) {
+            #ai-chat-window {
+                max-height: 75dvh;
+                display: flex;
+                flex-direction: column;
+            }
+            .ai-assistant-content {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+                min-height: 0;
+                overflow: hidden;
+            }
+            .ai-chat-log {
+                flex: 1;
+                min-height: 140px;
+                max-height: none;
+                font-size: 0.88rem;
+            }
+            .ai-quick-prompts {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 4px;
+                margin-bottom: 8px;
+                scrollbar-width: none;
+            }
+            .ai-quick-prompts::-webkit-scrollbar {
+                display: none;
+            }
+            .ai-chip {
+                white-space: nowrap;
+                flex-shrink: 0;
+                font-size: 0.72rem;
+                padding: 4px 9px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #ai-chat-toggle::before {
+                animation: none;
+            }
+        }
     `;
     document.head.append(style);
 
@@ -154,6 +279,11 @@
         const question = rawMessage.trim();
         if (!question || sendBtn.disabled) return;
 
+        // Na mobilnom zatvaramo tastaturu cim korisnik posalje poruku da moze lepo da cita odgovor
+        if (isTouchDevice() && document.activeElement === input) {
+            input.blur();
+        }
+
         const userBubble = document.createElement('div');
         userBubble.className = 'ai-msg ai-msg--user';
         userBubble.textContent = question;
@@ -183,7 +313,10 @@
         } finally {
             input.disabled = false;
             sendBtn.disabled = false;
-            input.focus();
+            // Fokusiramo input samo na desktopu; na telefonu korisnik sam bira kad ce otvoriti tastaturu
+            if (!isTouchDevice()) {
+                input.focus();
+            }
         }
     };
 
@@ -195,8 +328,12 @@
     const setOpen = (open) => {
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        if (open) input.focus();
-        else toggle.focus();
+        if (open) {
+            if (!isTouchDevice()) input.focus();
+        } else {
+            if (isTouchDevice() && document.activeElement === input) input.blur();
+            toggle.focus();
+        }
     };
 
     toggle.addEventListener('click', () => setOpen(panel.hidden));
