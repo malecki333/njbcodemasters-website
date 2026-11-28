@@ -58,6 +58,11 @@
             z-index: 9998;
             overflow: visible;
             isolation: isolate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         /* Rotirajuci futuristicki sjaj duz obima dugmeta */
@@ -107,8 +112,12 @@
         #ai-chat-toggle img {
             position: relative;
             z-index: 2;
+            width: 72%;
+            height: 72%;
+            object-fit: contain;
             border-radius: 50%;
             display: block;
+            margin: 0;
         }
 
         .ai-chat-log {
@@ -136,6 +145,9 @@
         @media (max-width: 640px) {
             #ai-chat-toggle {
                 display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 0 !important;
                 visibility: visible !important;
                 opacity: 1 !important;
             }
