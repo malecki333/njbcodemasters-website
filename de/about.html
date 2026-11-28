@@ -36,11 +36,11 @@ body {
 }
 .main .section:first-of-type {
     padding-top: 5.75rem;
-    padding-bottom: 2rem;
+    padding-bottom: 2.25rem;
 }
 .main .section.about-card-section {
-    padding-top: 1.25rem;
-    padding-bottom: 3.5rem;
+    padding-top: 1.5rem;
+    padding-bottom: 4.5rem;
 }
 .main .section .container {
     text-align: center;
@@ -108,9 +108,10 @@ body {
 .platform-content .about-card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    column-gap: 1.5rem;
+    row-gap: 2.5rem;
     align-items: stretch;
-    margin-top: 0.75rem;
+    margin-top: 1rem;
 }
 .platform-content .values-grid .pricing-card {
     display: flex;
@@ -219,12 +220,13 @@ body {
         padding-bottom: 1.75rem;
     }
     .main .section.about-card-section {
-        padding-top: 1.25rem;
-        padding-bottom: 2.75rem;
+        padding-top: 1.5rem;
+        padding-bottom: 3.5rem;
     }
     .platform-content .values-grid,
     .platform-content .about-card-grid {
         grid-template-columns: 1fr;
+        row-gap: 2rem;
     }
     .platform-content .values-grid .pricing-card:last-child {
         grid-column: auto;
