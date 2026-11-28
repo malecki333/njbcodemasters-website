@@ -112,8 +112,8 @@
         #ai-chat-toggle img {
             position: relative;
             z-index: 2;
-            width: 72%;
-            height: 72%;
+            width: 80%;
+            height: 80%;
             object-fit: contain;
             border-radius: 50%;
             display: block;
