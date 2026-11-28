@@ -1,6 +1,8 @@
 (() => {
     'use strict';
 
+    const DEFAULT_ENDPOINT = 'https://njb-contact-worker.nenadbaralic2-0.workers.dev';
+
     const form = document.getElementById('consultationForm');
     if (!form) return;
 
@@ -64,7 +66,20 @@
 Додатне информације:
 
 Срдачан поздрав`
-        : `Hello,
+        : language === 'de'
+            ? `Guten Tag,
+
+wir interessieren uns für VezaionGen VI.
+
+Einsatzmodell: [ ]
+Pilotprogramm: [ ]
+Relevante Module: [ ]
+Unternehmen: [ ]
+Land: [ ]
+Zusätzliche Informationen: [ ]
+
+Mit freundlichen Grüßen`
+            : `Hello,
 
 I am interested in VezaionGen VI.
 
@@ -108,7 +123,7 @@ Best regards`;
                 requestType.value === 'website' &&
                 ['Starter', 'Professional', 'Premium', 'Почетни', 'Професионални', 'Премијум'].includes(packageName)
             ) {
-                generatedMessage += (language === 'sr' ? '\n\nПакет: ' : '\n\nPackage: ') + packageName;
+                generatedMessage += (language === 'sr' ? '\n\nПакет: ' : language === 'de' ? '\n\nPaket: ' : '\n\nPackage: ') + packageName;
                 message.value = generatedMessage;
             }
         }
@@ -134,7 +149,7 @@ Best regards`;
             return;
         }
 
-        const endpoint = (form.getAttribute('data-endpoint') || '').trim();
+        const endpoint = ((form.getAttribute('data-endpoint') || '').trim()) || DEFAULT_ENDPOINT;
         if (!endpoint) {
             setStatus(msgText.noEndpoint);
             return;
@@ -148,15 +163,26 @@ Best regards`;
         const consultation = requestType.value === 'vezaiongen';
 
         const subject = consultation
-            ? (language === 'sr' ? 'Упит за консултације о VezaionGen VI' : 'VezaionGen VI Consultation Request')
+            ? (language === 'sr'
+                ? 'Упит за консултације о VezaionGen VI'
+                : language === 'de'
+                    ? 'VezaionGen VI Beratungsanfrage'
+                    : 'VezaionGen VI Consultation Request')
             : ((requestType.value === 'website' && query.get('subject')) ||
-                `${language === 'sr' ? 'NJB CodeMasters — упит' : 'NJB CodeMasters Enquiry'}: ${content.labels[requestType.value] || requestType.options[0].textContent}`);
+                `${language === 'sr'
+                    ? 'NJB CodeMasters — упит'
+                    : language === 'de'
+                        ? 'NJB CodeMasters Anfrage'
+                        : 'NJB CodeMasters Enquiry'}: ${content.labels[requestType.value] || requestType.options[0].textContent}`);
 
         const formattedBody = language === 'sr'
             ? message.value.replace(/^Компанија:$/m, `Компанија: ${company}`)
                 + `\n\nКонтакт подаци:\nИме: ${name}\nКомпанија: ${company}\nЕ-пошта: ${email}\nТелефон: ${telephone}`
-            : message.value.replace('Company: [ ]', `Company: ${company}`)
-                + `\n\nContact details:\nName: ${name}\nCompany: ${company}\nEmail: ${email}\nTelephone: ${telephone}`;
+            : language === 'de'
+                ? message.value.replace('Unternehmen: [ ]', `Unternehmen: ${company}`)
+                    + `\n\nKontaktdaten:\nName: ${name}\nUnternehmen: ${company}\nE-Mail: ${email}\nTelefon: ${telephone}`
+                : message.value.replace('Company: [ ]', `Company: ${company}`)
+                    + `\n\nContact details:\nName: ${name}\nCompany: ${company}\nEmail: ${email}\nTelephone: ${telephone}`;
 
         const payload = {
             lang: ['de', 'en', 'sr'].includes(language) ? language : 'de',
