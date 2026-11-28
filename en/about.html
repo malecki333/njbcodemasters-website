@@ -32,15 +32,15 @@ body {
     max-width: 100%;
 }
 .main .section {
-    padding-block: 3rem;
+    padding-block: 3.5rem !important;
 }
 .main .section:first-of-type {
-    padding-top: 5.75rem;
-    padding-bottom: 2rem;
+    padding-top: 6rem !important;
+    padding-bottom: 2.5rem !important;
 }
 .main .section.about-card-section {
-    padding-top: 1.25rem;
-    padding-bottom: 3.5rem;
+    padding-top: 2rem !important;
+    padding-bottom: 5.5rem !important;
 }
 .main .section .container {
     text-align: center;
@@ -108,9 +108,10 @@ body {
 .platform-content .about-card-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    column-gap: 1.75rem !important;
+    row-gap: 3rem !important;
     align-items: stretch;
-    margin-top: 0.75rem;
+    margin-top: 1.25rem !important;
 }
 .platform-content .values-grid .pricing-card {
     display: flex;
@@ -119,6 +120,7 @@ body {
     height: 100%;
     text-align: center;
     align-items: center;
+    margin-bottom: 0 !important;
 }
 .platform-content .values-grid .pricing-card:last-child {
     grid-column: 1 / -1;
@@ -215,19 +217,20 @@ body {
 }
 @media (max-width: 768px) {
     .main .section {
-        padding-block: 2.25rem;
+        padding-block: 2.5rem !important;
     }
     .main .section:first-of-type {
-        padding-top: 4.75rem;
-        padding-bottom: 1.75rem;
+        padding-top: 5rem !important;
+        padding-bottom: 2rem !important;
     }
     .main .section.about-card-section {
-        padding-top: 1.25rem;
-        padding-bottom: 2.75rem;
+        padding-top: 1.75rem !important;
+        padding-bottom: 4rem !important;
     }
     .platform-content .values-grid,
     .platform-content .about-card-grid {
         grid-template-columns: 1fr;
+        row-gap: 2.25rem !important;
     }
     .platform-content .values-grid .pricing-card:last-child {
         grid-column: auto;
