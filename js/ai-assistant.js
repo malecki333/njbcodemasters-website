@@ -53,15 +53,14 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* Izolovan toggle dugme: ne menja spoljne koordinate niti utice na dugme pored */
+        /* Ne menjamo position, right, bottom ni margin postojeceg dugmeta da ostane tacno gde je bilo */
         #ai-chat-toggle {
-            position: relative;
+            z-index: 9998;
             overflow: visible;
             isolation: isolate;
-            transition: transform 0.25s ease, filter 0.25s ease;
         }
 
-        /* Rotirajuci futuristicki sjaj duz obima */
+        /* Rotirajuci futuristicki sjaj duz obima dugmeta */
         #ai-chat-toggle::before {
             content: "";
             position: absolute;
@@ -70,11 +69,11 @@
             padding: 2px;
             background: conic-gradient(
                 from 0deg,
-                rgba(0, 212, 255, 0.05) 0deg,
-                rgba(0, 212, 255, 0.9) 65deg,
-                rgba(139, 92, 246, 0.85) 130deg,
-                rgba(0, 212, 255, 0.12) 220deg,
-                rgba(0, 212, 255, 0.05) 360deg
+                rgba(0, 212, 255, 0.08) 0deg,
+                rgba(0, 212, 255, 0.95) 70deg,
+                rgba(139, 92, 246, 0.85) 140deg,
+                rgba(0, 212, 255, 0.12) 230deg,
+                rgba(0, 212, 255, 0.08) 360deg
             );
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
@@ -86,20 +85,15 @@
             z-index: 1;
         }
 
-        /* Suptilni ambijentalni sjaj iza ivice */
+        /* Decentan ambijentalni sjaj */
         #ai-chat-toggle::after {
             content: "";
             position: absolute;
             inset: -2px;
             border-radius: 50%;
-            box-shadow: 0 0 14px rgba(0, 212, 255, 0.28), 0 0 22px rgba(139, 92, 246, 0.14);
+            box-shadow: 0 0 14px rgba(0, 212, 255, 0.35), 0 0 22px rgba(139, 92, 246, 0.16);
             pointer-events: none;
             z-index: -1;
-            transition: box-shadow 0.25s ease;
-        }
-
-        #ai-chat-toggle:hover {
-            transform: scale(1.06);
         }
 
         #ai-chat-toggle:hover::before {
@@ -107,13 +101,14 @@
         }
 
         #ai-chat-toggle:hover::after {
-            box-shadow: 0 0 18px rgba(0, 212, 255, 0.55), 0 0 28px rgba(139, 92, 246, 0.25);
+            box-shadow: 0 0 18px rgba(0, 212, 255, 0.65), 0 0 28px rgba(139, 92, 246, 0.28);
         }
 
         #ai-chat-toggle img {
             position: relative;
             z-index: 2;
             border-radius: 50%;
+            display: block;
         }
 
         .ai-chat-log {
@@ -138,8 +133,12 @@
         .ai-send-btn { padding: 8px 12px; border-radius: 4px; border: 1px solid #00d4ff; background: rgba(0, 212, 255, 0.15); color: inherit; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
         .ai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Smartphone optimizacija: vise prostora za citanje i manje guzve */
         @media (max-width: 640px) {
+            #ai-chat-toggle {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
             #ai-chat-window {
                 max-height: 75dvh;
                 display: flex;
@@ -279,7 +278,6 @@
         const question = rawMessage.trim();
         if (!question || sendBtn.disabled) return;
 
-        // Na mobilnom zatvaramo tastaturu cim korisnik posalje poruku da moze lepo da cita odgovor
         if (isTouchDevice() && document.activeElement === input) {
             input.blur();
         }
@@ -313,7 +311,6 @@
         } finally {
             input.disabled = false;
             sendBtn.disabled = false;
-            // Fokusiramo input samo na desktopu; na telefonu korisnik sam bira kad ce otvoriti tastaturu
             if (!isTouchDevice()) {
                 input.focus();
             }
