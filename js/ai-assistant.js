@@ -51,7 +51,7 @@
         sr: {
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'Систем активан. Питајте о модулима, ТМС логистици или Пилот програму.',
-            placeholder: 'Унесите питање...',
+            placeholder: 'Питање…',
             send: 'Пошаљи',
             thinking: '> Обрада упита_',
             error: 'Грешка у вези. Контакт: nenad@njbcodemasters.com',
@@ -220,6 +220,7 @@
                 overflow: hidden;
             }
             .ai-input { max-height: 140px; }
+            .ai-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.78em; }
             .ai-chat-log {
                 flex: 1;
                 min-height: 140px;
@@ -394,6 +395,20 @@
     const speechOutputSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     const speechLocales = { de: 'de-DE', en: 'en-US', sr: 'sr-RS' };
     const spokenBrandNames = { de: 'Vezaion-Jen sechs', en: 'Vezaion-Jen six', sr: 'Vezaion-Genn šest' };
+    const toSerbianCyrillic = (value) => {
+        const protectedTokens = [];
+        let result = value.replace(/VezaionGen\s+(?:VI|6)|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+/gi, (token) => {
+            protectedTokens.push(token);
+            return `\uE000${protectedTokens.length - 1}\uE001`;
+        });
+        const digraphs = { 'DŽ': 'Џ', 'Dž': 'Џ', 'dž': 'џ', 'LJ': 'Љ', 'Lj': 'Љ', 'lj': 'љ', 'NJ': 'Њ', 'Nj': 'Њ', 'nj': 'њ' };
+        result = result.replace(/DŽ|Dž|dž|LJ|Lj|lj|NJ|Nj|nj/g, (pair) => digraphs[pair]);
+        const letters = { a: 'а', b: 'б', c: 'ц', č: 'ч', ć: 'ћ', d: 'д', đ: 'ђ', e: 'е', f: 'ф', g: 'г', h: 'х', i: 'и', j: 'ј', k: 'к', l: 'л', m: 'м', n: 'н', o: 'о', p: 'п', r: 'р', s: 'с', š: 'ш', t: 'т', u: 'у', v: 'в', z: 'з', ž: 'ж' };
+        const upperLetters = { A: 'А', B: 'Б', C: 'Ц', Č: 'Ч', Ć: 'Ћ', D: 'Д', Đ: 'Ђ', E: 'Е', F: 'Ф', G: 'Г', H: 'Х', I: 'И', J: 'Ј', K: 'К', L: 'Л', M: 'М', N: 'Н', O: 'О', P: 'П', R: 'Р', S: 'С', Š: 'Ш', T: 'Т', U: 'У', V: 'В', Z: 'З', Ž: 'Ж' };
+        result = result.replace(/[a-zčćđšžA-ZČĆĐŠŽ]/g, (letter) => letters[letter] || upperLetters[letter] || letter);
+        return result.replace(/\uE000(\d+)\uE001/g, (_, index) => protectedTokens[Number(index)]);
+    };
+
     const normalizeRecognizedProductName = (value) => {
         let normalized = value.replace(/\b(?:vezaion|vezajon|wezaion|vezion|vision|visual|vesaion)\s*(?:gen|genn|jen|dschenn|džen|dzen|generation)?\s*(?:v[\s.-]*i|6|six(?:th)?|sechs(?:e|en)?|šest\w*|sest\w*|shest\w*|seis)\b/gi, 'VezaionGen VI');
         normalized = normalized.replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација|џен)?[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
@@ -491,7 +506,8 @@
                     const alternatives = Array.from(result).map((alternative) => alternative.transcript.trim());
                     const normalizedAlternatives = alternatives.map(normalizeRecognizedProductName);
                     const productMatch = normalizedAlternatives.find((candidate) => candidate.includes('VezaionGen VI'));
-                    liveTranscript += (productMatch || normalizedAlternatives[0] || '') + ' ';
+                    const recognizedText = productMatch || normalizedAlternatives[0] || '';
+                    liveTranscript += (language === 'sr' ? toSerbianCyrillic(recognizedText) : recognizedText) + ' ';
                 }
                 input.value = [recognitionBaseValue, liveTranscript.trim()].filter(Boolean).join(' ');
                 input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -543,7 +559,8 @@
         startRecognitionSession();
     });
     const sendMessage = async (rawMessage) => {
-        const question = rawMessage.trim();
+        const localizedMessage = language === 'sr' ? toSerbianCyrillic(rawMessage) : rawMessage;
+        const question = localizedMessage.trim();
         if (!question || sendBtn.disabled) return;
 
         if (isTouchDevice() && document.activeElement === input) {
