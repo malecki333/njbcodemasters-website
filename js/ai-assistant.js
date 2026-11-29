@@ -546,7 +546,7 @@
             activeRecognition = new SpeechRecognitionAPI();
             activeRecognition.lang = speechLocales[language] || 'en-US';
             activeRecognition.interimResults = true;
-            activeRecognition.continuous = false;
+            activeRecognition.continuous = true;
             activeRecognition.maxAlternatives = 5;
 
             recognition = activeRecognition;
@@ -580,7 +580,7 @@
                 if (isRecording && !panel.hidden && !sendBtn.disabled) {
                     recognitionBaseValue = input.value.trim();
                     window.clearTimeout(recognitionRestartTimer);
-                    recognitionRestartTimer = window.setTimeout(startRecognitionSession, 250);
+                    recognitionRestartTimer = window.setTimeout(startRecognitionSession, 700);
                 } else {
                     setMicListening(false);
                     if (!voiceStatusTimer) input.placeholder = text.placeholder;
