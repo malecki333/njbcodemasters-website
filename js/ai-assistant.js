@@ -350,6 +350,12 @@
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     const speechOutputSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     const speechLocales = { de: 'de-DE', en: 'en-US', sr: 'sr-RS' };
+    const spokenBrandNames = { de: 'VezaionGen sechs', en: 'VezaionGen six', sr: 'VezaionGen шест' };
+    const normalizeRecognizedProductName = (value) => value.replace(
+        /\b(?:vezaion|vezion|vision|vesaion|везаион)[\s-]*(?:gen|generation|ген|генерација)[\s.,-]*(?:v[\s.-]*i|6|six|sixth|sechs(?:e|en)?|šest\w*|шест\w*|ви)\b/gi,
+        'VezaionGen VI'
+    );
+    const prepareSpeechText = (value) => value.replace(/\bVezaionGen\s+(?:VI|6)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
     let recognition = null;
     let activeSpeechButton = null;
     let voiceStatusTimer = null;
@@ -376,7 +382,7 @@
             return;
         }
         stopSpeech();
-        const utterance = new SpeechSynthesisUtterance(reply);
+        const utterance = new SpeechSynthesisUtterance(prepareSpeechText(reply));
         utterance.lang = speechLocales[language] || 'en-US';
         const voices = window.speechSynthesis.getVoices();
         const localePrefix = utterance.lang.slice(0, 2).toLowerCase();
@@ -435,7 +441,7 @@
                 if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
             }
             if (finalTranscript.trim()) {
-                input.value = [input.value.trim(), finalTranscript.trim()].filter(Boolean).join(' ');
+                input.value = [input.value.trim(), normalizeRecognizedProductName(finalTranscript.trim())].filter(Boolean).join(' ');
                 input.dispatchEvent(new Event('input', { bubbles: true }));
             }
         };
@@ -538,4 +544,5 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
 
