@@ -19,7 +19,15 @@
             error: 'Verbindungsfehler. Kontakt: nenad@njbcodemasters.com',
             prompts: ['Was ist VezaionGen VI?', 'Wie läuft das Pilotprogramm ab?', 'TMS & Logistik-Module'],
             open: 'VezaionGen VI AI-Assistenten öffnen',
-            close: 'Schließen'
+            close: 'Schließen',
+            listening: 'Hört zu… Sprechen Sie jetzt.',
+            stopListening: 'Aufnahme stoppen',
+            mic: 'Frage einsprechen',
+            micUnsupported: 'Spracheingabe wird in diesem Browser nicht unterstützt.',
+            micError: 'Mikrofon nicht verfügbar. Bitte prüfen Sie die Mikrofonfreigabe.',
+            speak: 'Antwort vorlesen',
+            stopSpeaking: 'Vorlesen stoppen',
+            voiceUnsupported: 'Sprachausgabe wird in diesem Browser nicht unterstützt.'
         },
         en: {
             title: 'VezaionGen VI AI Assistant',
@@ -30,7 +38,15 @@
             error: 'Connection error. Contact: nenad@njbcodemasters.com',
             prompts: ['What is VezaionGen VI?', 'How does the Pilot Program work?', 'TMS & Logistics modules'],
             open: 'Open VezaionGen VI AI Assistant',
-            close: 'Close'
+            close: 'Close',
+            listening: 'Listening… Speak now.',
+            stopListening: 'Stop recording',
+            mic: 'Speak your question',
+            micUnsupported: 'Speech input is not supported in this browser.',
+            micError: 'Microphone unavailable. Please check microphone permission.',
+            speak: 'Read answer aloud',
+            stopSpeaking: 'Stop reading aloud',
+            voiceUnsupported: 'Speech output is not supported in this browser.'
         },
         sr: {
             title: 'VezaionGen VI AI асистент',
@@ -41,7 +57,15 @@
             error: 'Грешка у вези. Контакт: nenad@njbcodemasters.com',
             prompts: ['Шта је VezaionGen VI?', 'Како ради Пилот програм?', 'ТМС и логистички модули'],
             open: 'Отвори VezaionGen VI AI асистента',
-            close: 'Затвори'
+            close: 'Затвори',
+            listening: 'Слушам… Говорите сада.',
+            stopListening: 'Заустави снимање',
+            mic: 'Изговори питање',
+            micUnsupported: 'Говорни унос није подржан у овом прегледачу.',
+            micError: 'Микрофон није доступан. Проверите дозволу за микрофон.',
+            speak: 'Прочитај одговор наглас',
+            stopSpeaking: 'Заустави читање',
+            voiceUnsupported: 'Говорни излаз није подржан у овом прегледачу.'
         }
     };
     const text = messages[language] || messages.en;
@@ -132,15 +156,35 @@
             -webkit-overflow-scrolling: touch;
         }
         .ai-msg { padding: 8px 10px; border-radius: 6px; word-wrap: break-word; }
-        .ai-msg--bot { background: rgba(0, 212, 255, 0.08); border-left: 2px solid #00d4ff; }
+        .ai-msg--bot { display: flex; flex-direction: column; align-items: flex-start; background: rgba(0, 212, 255, 0.08); border-left: 2px solid #00d4ff; }
         .ai-msg--user { background: rgba(255, 255, 255, 0.08); align-self: flex-end; text-align: right; }
         .ai-quick-prompts { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
         .ai-chip { background: transparent; border: 1px solid rgba(0, 212, 255, 0.4); color: inherit; font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
         .ai-chip:hover { background: rgba(0, 212, 255, 0.15); }
-        .ai-input-row { display: flex; gap: 6px; }
-        .ai-input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 4px; border: 1px solid rgba(0, 212, 255, 0.35); background: rgba(0, 0, 0, 0.35); color: inherit; font-size: 0.9rem; }
-        .ai-send-btn { padding: 8px 12px; border-radius: 4px; border: 1px solid #00d4ff; background: rgba(0, 212, 255, 0.15); color: inherit; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+        .ai-input-row { display: flex; align-items: stretch; gap: 7px; }
+        .ai-input { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 7px; border: 1px solid rgba(0, 212, 255, 0.35); background: rgba(0, 0, 0, 0.35); color: inherit; font-size: 0.9rem; transition: border-color 160ms ease, box-shadow 160ms ease; }
+        .ai-input:focus { outline: none; border-color: #00d4ff; box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12); }
+        .ai-icon-btn { position: relative; display: inline-flex; flex: 0 0 42px; width: 42px; min-height: 40px; align-items: center; justify-content: center; border: 1px solid rgba(0, 212, 255, 0.48); border-radius: 9px; background: rgba(0, 212, 255, 0.08); color: inherit; cursor: pointer; transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
+        .ai-icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .ai-icon-btn:hover:not(:disabled) { transform: translateY(-1px); background: rgba(0, 212, 255, 0.18); border-color: #00d4ff; box-shadow: 0 0 14px rgba(0, 212, 255, 0.15); }
+        .ai-icon-btn:active:not(:disabled) { transform: scale(0.96); }
+        .ai-icon-btn:focus-visible, .ai-send-btn:focus-visible { outline: 2px solid #00d4ff; outline-offset: 2px; }
+        .ai-icon-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .ai-mic-btn.is-listening { color: #fff; background: rgba(0, 212, 255, 0.3); border-color: #00d4ff; box-shadow: 0 0 15px rgba(0, 212, 255, 0.32); }
+        .ai-mic-btn.is-listening::after { content: ''; position: absolute; inset: -4px; border: 1px solid rgba(0, 212, 255, 0.75); border-radius: 12px; animation: aiMicPulse 1.35s ease-out infinite; pointer-events: none; }
+        @keyframes aiMicPulse { 0% { transform: scale(0.92); opacity: 0.85; } 100% { transform: scale(1.16); opacity: 0; } }
+        .ai-send-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 12px; border-radius: 9px; border: 1px solid #00d4ff; background: linear-gradient(135deg, rgba(0, 212, 255, 0.22), rgba(99, 102, 241, 0.2)); color: inherit; cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease; }
+        .ai-send-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 180ms ease; }
+        .ai-send-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(0, 212, 255, 0.2); background: linear-gradient(135deg, rgba(0, 212, 255, 0.32), rgba(99, 102, 241, 0.28)); }
+        .ai-send-btn:hover:not(:disabled) svg { transform: translate(1px, -2px); }
+        .ai-send-btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
         .ai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .ai-msg-text { display: block; }
+        .ai-speak-btn { display: inline-flex; width: 30px; height: 28px; align-items: center; justify-content: center; margin: 6px 0 0 auto; border: 1px solid rgba(0, 212, 255, 0.28); border-radius: 7px; background: rgba(0, 0, 0, 0.15); color: inherit; cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
+        .ai-speak-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .ai-speak-btn:hover:not(:disabled) { background: rgba(0, 212, 255, 0.18); transform: translateY(-1px); }
+        .ai-speak-btn.is-speaking { color: #00d4ff; box-shadow: 0 0 10px rgba(0, 212, 255, 0.18); }
+        .ai-speak-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         @media (max-width: 640px) {
             #ai-chat-toggle {
@@ -188,9 +232,9 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #ai-chat-toggle::before {
-                animation: none;
-            }
+            #ai-chat-toggle::before { animation: none; }
+            .ai-icon-btn, .ai-send-btn, .ai-send-btn svg, .ai-speak-btn { transition: none; }
+            .ai-mic-btn.is-listening::after { animation: none; opacity: 0.55; }
         }
     `;
     document.head.append(style);
@@ -265,26 +309,151 @@
     input.maxLength = 500;
     input.required = true;
 
+    const micBtn = document.createElement('button');
+    micBtn.type = 'button';
+    micBtn.className = 'ai-icon-btn ai-mic-btn';
+    micBtn.setAttribute('aria-label', text.mic);
+    micBtn.setAttribute('aria-pressed', 'false');
+    micBtn.title = text.mic;
+    micBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M9 21h6"></path></svg>';
+
     const sendBtn = document.createElement('button');
     sendBtn.type = 'submit';
     sendBtn.className = 'ai-send-btn';
-    sendBtn.textContent = text.send;
+    sendBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg><span></span>';
+    sendBtn.querySelector('span').textContent = text.send;
 
-    form.append(input, sendBtn);
+    form.append(input, micBtn, sendBtn);
     content.append(chatLog, quickPrompts, form);
     panel.append(header, content);
     document.body.append(toggle, panel);
 
-    const typeWriter = (element, fullText) => {
+    const typeWriter = (element, fullText, onComplete) => {
         element.textContent = '';
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            element.textContent = fullText;
+            if (onComplete) onComplete();
+            return;
+        }
         let i = 0;
         const timer = setInterval(() => {
             element.textContent += fullText.charAt(i);
             i += 1;
             chatLog.scrollTop = chatLog.scrollHeight;
-            if (i >= fullText.length) clearInterval(timer);
+            if (i >= fullText.length) {
+                clearInterval(timer);
+                if (onComplete) onComplete();
+            }
         }, 16);
     };
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechOutputSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    const speechLocales = { de: 'de-DE', en: 'en-US', sr: 'sr-RS' };
+    let recognition = null;
+    let activeSpeechButton = null;
+    let voiceStatusTimer = null;
+
+    if (!SpeechRecognitionAPI) {
+        micBtn.disabled = true;
+        micBtn.title = text.micUnsupported;
+        micBtn.setAttribute('aria-label', text.micUnsupported);
+    }
+
+    const stopSpeech = () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (activeSpeechButton) {
+            activeSpeechButton.classList.remove('is-speaking');
+            activeSpeechButton.setAttribute('aria-label', text.speak);
+        }
+        activeSpeechButton = null;
+    };
+
+    const speakReply = (reply, button) => {
+        if (!speechOutputSupported) return;
+        if (activeSpeechButton === button && window.speechSynthesis.speaking) {
+            stopSpeech();
+            return;
+        }
+        stopSpeech();
+        const utterance = new SpeechSynthesisUtterance(reply);
+        utterance.lang = speechLocales[language] || 'en-US';
+        const voices = window.speechSynthesis.getVoices();
+        const localePrefix = utterance.lang.slice(0, 2).toLowerCase();
+        const preferredVoice = voices.find((voice) => voice.lang.toLowerCase() === utterance.lang.toLowerCase()) ||
+            voices.find((voice) => voice.lang.toLowerCase().startsWith(localePrefix));
+        if (preferredVoice) utterance.voice = preferredVoice;
+        activeSpeechButton = button;
+        button.classList.add('is-speaking');
+        button.setAttribute('aria-label', text.stopSpeaking);
+        utterance.onend = stopSpeech;
+        utterance.onerror = stopSpeech;
+        window.speechSynthesis.speak(utterance);
+    };
+
+    const setMicListening = (listening) => {
+        micBtn.classList.toggle('is-listening', listening);
+        micBtn.setAttribute('aria-pressed', String(listening));
+        micBtn.setAttribute('aria-label', listening ? text.stopListening : text.mic);
+        micBtn.title = listening ? text.stopListening : text.mic;
+    };
+
+    const showMicStatus = (message) => {
+        input.placeholder = message;
+        window.clearTimeout(voiceStatusTimer);
+        voiceStatusTimer = window.setTimeout(() => {
+            input.placeholder = text.placeholder;
+            voiceStatusTimer = null;
+        }, 3500);
+    };
+
+    const stopRecognition = () => {
+        if (!recognition) return;
+        const activeRecognition = recognition;
+        recognition = null;
+        setMicListening(false);
+        try { activeRecognition.stop(); } catch (error) { /* Recognition may already have stopped. */ }
+    };
+
+    micBtn.addEventListener('click', () => {
+        if (!SpeechRecognitionAPI || sendBtn.disabled) return;
+        if (recognition) {
+            stopRecognition();
+            return;
+        }
+        const activeRecognition = new SpeechRecognitionAPI();
+        activeRecognition.lang = speechLocales[language] || 'en-US';
+        activeRecognition.interimResults = true;
+        activeRecognition.continuous = false;
+        recognition = activeRecognition;
+        setMicListening(true);
+        input.placeholder = text.listening;
+
+        activeRecognition.onresult = (event) => {
+            let finalTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
+            }
+            if (finalTranscript.trim()) {
+                input.value = [input.value.trim(), finalTranscript.trim()].filter(Boolean).join(' ');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        };
+        activeRecognition.onerror = () => showMicStatus(text.micError);
+        activeRecognition.onend = () => {
+            if (recognition === activeRecognition) recognition = null;
+            setMicListening(false);
+            if (!voiceStatusTimer) input.placeholder = text.placeholder;
+        };
+        try {
+            activeRecognition.start();
+        } catch (error) {
+            recognition = null;
+            setMicListening(false);
+            showMicStatus(text.micError);
+        }
+    });
+
 
     const sendMessage = async (rawMessage) => {
         const question = rawMessage.trim();
@@ -299,9 +468,23 @@
         userBubble.textContent = question;
         chatLog.append(userBubble);
 
+        stopSpeech();
+        if (recognition) stopRecognition();
+
         const botBubble = document.createElement('div');
         botBubble.className = 'ai-msg ai-msg--bot';
-        botBubble.textContent = text.thinking;
+        const botText = document.createElement('span');
+        botText.className = 'ai-msg-text';
+        botText.textContent = text.thinking;
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'ai-speak-btn';
+        speakBtn.disabled = !speechOutputSupported;
+        speakBtn.setAttribute('aria-label', speechOutputSupported ? text.speak : text.voiceUnsupported);
+        speakBtn.title = speechOutputSupported ? text.speak : text.voiceUnsupported;
+        speakBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"></path><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"></path></svg>';
+        speakBtn.addEventListener('click', () => speakReply(botText.textContent, speakBtn));
+        botBubble.append(botText, speakBtn);
         chatLog.append(botBubble);
         chatLog.scrollTop = chatLog.scrollHeight;
 
@@ -317,9 +500,11 @@
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            typeWriter(botBubble, data.reply || text.error);
+            const reply = typeof data.reply === 'string' && data.reply.trim() ? data.reply : text.error;
+            typeWriter(botText, reply, () => { speakBtn.disabled = !speechOutputSupported; });
         } catch (err) {
-            botBubble.textContent = text.error + ' [' + err.message + ']';
+            botText.textContent = text.error + ' [' + err.message + ']';
+            speakBtn.disabled = !speechOutputSupported;
         } finally {
             input.disabled = false;
             sendBtn.disabled = false;
@@ -340,6 +525,8 @@
         if (open) {
             if (!isTouchDevice()) input.focus();
         } else {
+            if (recognition) stopRecognition();
+            stopSpeech();
             if (isTouchDevice() && document.activeElement === input) input.blur();
             toggle.focus();
         }
@@ -351,3 +538,4 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
