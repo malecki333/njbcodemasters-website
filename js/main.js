@@ -476,79 +476,79 @@
         const isGerman = document.documentElement.lang === 'de';
 
         const bootMessages = isSerbian ? [
-            'покретање приказа NJB CodeMasters...',
-            'учитавање честичне мембране...'
+            'Покрећем NJB CodeMasters...',
+            'Припремам дигитално искуство...'
         ] : isGerman ? [
             'NJB CodeMasters wird gestartet...',
-            'Partikelmembran wird geladen...'
+            'Das digitale Erlebnis wird vorbereitet...'
         ] : [
-            'booting CodeMasters overlay...',
-            'loading particle membrane...'
+            'Initializing NJB CodeMasters...',
+            'Preparing the digital experience...'
         ];
 
         const loopingMessages = isSerbian ? [
-            'Потребан вам је веб-сајт или апликација?',
-            'Развијмо је заједно — јавите нам се.',
-            'Потребни су вам дизајн, идентитет или маркетинг?',
-            'Осмислимо решење — јавите нам се.',
-            'Потребни су вам стратегија и саветовање?',
-            'Размотримо наредне кораке — јавите нам се.',
+            'Потребан вам је веб-сајт или веб-апликација?',
+            'Претворимо вашу идеју у право решење.',
+            'Желите јачи бренд и јаснији наступ?',
+            'Повежимо дизајн, идентитет и маркетинг.',
+            'Тражите стратегију и стручни савет?',
+            'Дефинишимо приоритете и следеће кораке.',
             'NJB CodeMasters',
             'Индустрија 6.0',
-            'Дигитални близанац',
+            'Дигитални близанци',
             'Аутономни процеси',
             'Индустријска интелигенција',
             'Системи знања',
             'Предиктивна аналитика',
             'Индустријска вештачка интелигенција',
             'VezaionGen VI',
-            'Још користите Индустрију 4.0?',
-            'Спремни сте за Индустрију 6.0?',
-            'Развијајмо отпорне системе',
-            'Развијајмо интелигентну индустрију',
-            'Развијајмо VezaionGen VI'
+            'Спремни за следећи корак у индустрији?',
+            'Повежимо системе. Унапредимо процесе.',
+            'Градимо отпорније дигиталне системе.',
+            'Откријте могућности Индустрије 6.0.',
+            'Упознајте VezaionGen VI'
         ] : isGerman ? [
-            'Sie brauchen eine Website oder Web-App?',
-            'Entwickeln wir sie gemeinsam - schreiben Sie uns.',
-            'Sie brauchen Design, Markenauftritt oder Marketing?',
-            'Gestalten wir Ihre Idee - schreiben Sie uns.',
-            'Sie brauchen Strategie und Beratung?',
-            'Planen wir Ihre nächsten Schritte gemeinsam.',
+            'Sie planen eine Website oder Web-App?',
+            'Machen wir aus Ihrer Idee eine passende Lösung.',
+            'Sie möchten Ihre Marke klarer positionieren?',
+            'Wir verbinden Design, Markenauftritt und Marketing.',
+            'Sie suchen Strategie und fundierte Beratung?',
+            'Klären wir Ziele, Prioritäten und nächste Schritte.',
             'NJB CodeMasters',
             'Industrie 6.0',
-            'Digitaler Zwilling',
+            'Digitale Zwillinge',
             'Autonome Prozesse',
             'Industrielle Intelligenz',
             'Wissenssysteme',
             'Vorhersagende Analytik',
             'Industrielle KI',
             'VezaionGen VI',
-            'Nutzen Sie noch Industrie 4.0?',
-            'Bereit für Industrie 6.0?',
-            'Entwickeln wir widerstandsfähige Systeme',
-            'Gestalten wir die intelligente Industrie',
-            'Entwickeln wir VezaionGen VI'
+            'Bereit für den nächsten Schritt in der Industrie?',
+            'Systeme verbinden. Prozesse verbessern.',
+            'Wir entwickeln robuste digitale Systeme.',
+            'Entdecken Sie die Möglichkeiten von Industrie 6.0.',
+            'Lernen Sie VezaionGen VI kennen.'
         ] : [
-            'Need a website or web app?',
-            'Let’s build it — message me.',
-            'Need design, branding, marketing?',
-            'I’ll craft it — message me.',
-            'Need strategy and consulting?',
-            'I’ll guide you — message me.',
+            'Planning a website or web app?',
+            'Let’s turn your idea into the right solution.',
+            'Ready to strengthen your brand?',
+            'We connect design, identity and marketing.',
+            'Looking for strategy and expert advice?',
+            'Let’s clarify goals, priorities and next steps.',
             'NJB CodeMasters',
             'Industry 6.0',
-            'Digital Twin',
+            'Digital Twins',
             'Autonomous Operations',
             'Industrial Intelligence',
             'Knowledge Systems',
             'Predictive Analytics',
             'Industrial AI',
             'VezaionGen VI',
-            'Still using Industry 4.0?',
-            'Ready for Industry 6.0?',
-            'Build resilient systems',
-            'Build intelligent industry',
-            'Build VezaionGen VI'
+            'Ready for the next step in industry?',
+            'Connect systems. Improve processes.',
+            'We build resilient digital systems.',
+            'Explore what Industry 6.0 can do.',
+            'Discover VezaionGen VI.'
         ];
 
         let typingIndex = 0;
