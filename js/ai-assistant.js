@@ -359,6 +359,7 @@
     const prepareSpeechText = (value) => value.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6|six(?:th)?|sechs(?:e|en)?|šest(?:a|e|i|u)?)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
     let recognition = null;
     let isRecording = false;
+    let recognitionBaseValue = '';
     let recognitionRestartTimer = null;
     let activeSpeechButton = null;
     let voiceStatusTimer = null;
@@ -452,19 +453,16 @@
 
             recognition = activeRecognition;
             activeRecognition.onresult = (event) => {
-                let finalTranscript = '';
-                for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                let liveTranscript = '';
+                for (let i = 0; i < event.results.length; i += 1) {
                     const result = event.results[i];
-                    if (!result.isFinal) continue;
                     const alternatives = Array.from(result).map((alternative) => alternative.transcript.trim());
                     const normalizedAlternatives = alternatives.map(normalizeRecognizedProductName);
                     const productMatch = normalizedAlternatives.find((candidate) => candidate.includes('VezaionGen VI'));
-                    finalTranscript += (productMatch || normalizedAlternatives[0] || '') + ' ';
+                    liveTranscript += (productMatch || normalizedAlternatives[0] || '') + ' ';
                 }
-                if (finalTranscript.trim()) {
-                    input.value = [input.value.trim(), finalTranscript.trim()].filter(Boolean).join(' ');
-                    input.dispatchEvent(new Event('input', { bubbles: true }));
-                }
+                input.value = [recognitionBaseValue, liveTranscript.trim()].filter(Boolean).join(' ');
+                input.dispatchEvent(new Event('input', { bubbles: true }));
             };
             activeRecognition.onerror = (event) => {
                 if (event.error === 'no-speech' || event.error === 'aborted') return;
@@ -476,6 +474,7 @@
             activeRecognition.onend = () => {
                 if (recognition === activeRecognition) recognition = null;
                 if (isRecording && !panel.hidden && !sendBtn.disabled) {
+                    recognitionBaseValue = input.value.trim();
                     window.clearTimeout(recognitionRestartTimer);
                     recognitionRestartTimer = window.setTimeout(startRecognitionSession, 250);
                 } else {
@@ -499,6 +498,7 @@
             return;
         }
         isRecording = true;
+        recognitionBaseValue = input.value.trim();
         window.clearTimeout(voiceStatusTimer);
         voiceStatusTimer = null;
         setMicListening(true);
@@ -588,6 +588,8 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
+
 
 
 
