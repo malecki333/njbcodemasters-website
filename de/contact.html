@@ -25,6 +25,7 @@ html,
 body {
     overflow-x: clip;
     max-width: 100%;
+    scroll-behavior: smooth;
 }
 .main,
 .section,
@@ -97,7 +98,7 @@ body {
 .main .section .container > .cta-lead {
     max-width: 72ch;
     margin-top: 0.5rem;
-    margin-bottom: 2.75rem !important;
+    margin-bottom: 2rem !important;
     font-weight: var(--font-weight-medium);
     line-height: 1.65;
     text-align: center;
@@ -105,6 +106,23 @@ body {
 }
 .cta-lead .origin-back-link {
     margin-top: 0.65rem;
+}
+.sent-banner {
+    max-width: 820px;
+    margin: 0 auto 1.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    border: 1px solid rgba(34, 197, 94, 0.55);
+    background: rgba(22, 163, 74, 0.16);
+    color: #dcfce7;
+    font-weight: var(--font-weight-semibold, 600);
+    line-height: 1.55;
+    text-align: center;
+}
+[data-theme="light"] .sent-banner {
+    background: rgba(22, 163, 74, 0.12);
+    color: #14532d;
+    border-color: rgba(22, 163, 74, 0.45);
 }
 .platform-content #consultationForm.pricing-card {
     display: flex;
@@ -131,6 +149,11 @@ body {
     margin-bottom: 0.35rem;
     font-weight: var(--font-weight-medium);
 }
+.optional-hint {
+    opacity: 0.72;
+    font-size: 0.85em;
+    font-weight: 400;
+}
 #consultationForm input,
 #consultationForm select,
 #consultationForm textarea {
@@ -151,6 +174,25 @@ body {
     width: 100%;
     max-width: 680px;
     margin-inline: auto;
+}
+.country-filter-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 100%;
+}
+.country-search-input {
+    font-size: 0.88rem;
+}
+.phone-row-group {
+    display: grid;
+    grid-template-columns: 135px minmax(0, 1fr);
+    gap: 0.5rem;
+    width: 100%;
+}
+.phone-row-group select,
+.phone-row-group input {
+    min-width: 0;
 }
 #consultationForm > p:not(:has(label)):not(.cta-lead):not(.consent-row) {
     max-width: 68ch;
@@ -232,6 +274,9 @@ body {
     #consultationForm .values-grid {
         grid-template-columns: 1fr;
     }
+    .phone-row-group {
+        grid-template-columns: 120px minmax(0, 1fr);
+    }
     #consultationForm .btn {
         width: auto;
         max-width: 100%;
@@ -247,9 +292,87 @@ body {
 </head>
 <body data-language="de">
 <header class="header" id="header"><nav class="nav container"><div class="nav__logo"><a href="index.html" aria-label="Zur Startseite"><picture class="logo-theme" aria-hidden="true"><img src="../assets/brand/njb-codemasters-mark-light.png" alt="" class="logo logo--image logo--light" width="472" height="620"><img src="../assets/brand/njb-codemasters-mark.png" alt="" class="logo logo--image logo--dark" width="472" height="620"></picture></a><button class="nav__toggle" id="navToggle" type="button" aria-label="Menu" aria-expanded="false"><span class="hamburger"></span></button></div><ul class="nav__menu" id="navMenu"><li class="nav__item"><a href="index.html" class="nav__link">Startseite</a></li><li class="nav__item"><a href="about.html" class="nav__link">NJB CodeMasters</a></li><li class="nav__item"><a href="vezaiongen-vi.html" class="nav__link">VezaionGen VI</a></li><li class="nav__item"><a href="modules.html" class="nav__link">Module</a></li><li class="nav__item"><a href="pilot-program.html" class="nav__link">Pilotprogramm</a></li><li class="nav__item"><a href="roadmap.html" class="nav__link">Roadmap</a></li><li class="nav__item"><a href="blog.html" class="nav__link">Blog</a></li><li class="nav__item"><a href="contact.html" class="nav__link">Kontakt</a></li><li class="nav__item"><a href="datenschutz.html" class="nav__link">Datenschutz</a></li><li class="nav__item"><a href="impressum.html" class="nav__link">Impressum</a></li><li class="nav__item nav__item--legacy"><details><summary class="nav__link">Legacy-Inhalte</summary><ul class="nav__legacy-links"><li><a class="nav__link" href="services.html">Leistungen</a></li><li><a class="nav__link" href="pricing.html">Preise</a></li><li><a class="nav__link" href="portfolio.html">Portfolio</a></li></ul></details></li></ul><div class="nav__actions"><div class="language-switcher"><label for="languageSelect">🌐</label><select id="languageSelect" aria-label="Sprache wählen"><option value="de">Deutsch</option><option value="en">English</option><option value="sr">Srpski</option></select></div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme">◐</button><button class="sound-toggle" id="soundToggle" type="button" aria-label="Sound"><span class="sound-label">Sound</span></button></div></nav></header>
-<main class="main"><section class="section platform-content"><div class="container"><p class="section-label">NJB CodeMasters</p><h1>Kontakt</h1><p class="section-description">Direkter Draht für schnellere Klärung, weniger Reibungsverluste beim Projektstart und konkrete nächste Schritte für Ihre Abläufe.</p><p class="cta-lead">Sie möchten vorab prüfen, welche Bereiche zu Ihrem Vorhaben passen? Nutzen Sie die Übersicht zu <a href="vezaiongen-vi.html?from=contact">VezaionGen VI</a>, <a href="modules.html?from=contact">Module</a>, das <a href="pilot-program.html?from=contact">Pilotprogramm</a> oder vertiefende Einblicke im Blog.<br><a href="blog.html?from=contact" class="origin-back-link">Zum Blog →</a></p><form id="consultationForm" class="pricing-card" action="/api/contact" method="post" data-endpoint="https://njb-contact-worker.nenadbaralic2-0.workers.dev" novalidate aria-describedby="draftNotice">
+<main class="main"><section class="section platform-content"><div class="container"><p class="section-label">NJB CodeMasters</p><h1 id="contactTop">Kontakt</h1><div id="sentBanner" class="sent-banner" role="status" aria-live="polite" hidden>✓ Ihre Nachricht wurde erfolgreich gesendet. Eine automatische Eingangsbestätigung wurde an Ihre E-Mail-Adresse verschickt.</div><p class="section-description">Direkter Draht für schnellere Klärung, weniger Reibungsverluste beim Projektstart und konkrete nächste Schritte für Ihre Abläufe.</p><p class="cta-lead">Sie möchten vorab prüfen, welche Bereiche zu Ihrem Vorhaben passen? Nutzen Sie die Übersicht zu <a href="vezaiongen-vi.html?from=contact">VezaionGen VI</a>, <a href="modules.html?from=contact">Module</a>, das <a href="pilot-program.html?from=contact">Pilotprogramm</a> oder vertiefende Einblicke im Blog.<br><a href="blog.html?from=contact" class="origin-back-link">Zum Blog →</a></p><form id="consultationForm" class="pricing-card" action="/api/contact" method="post" data-endpoint="https://njb-contact-worker.nenadbaralic2-0.workers.dev" novalidate aria-describedby="draftNotice">
     <p><label for="requestType">Anfrage-Typ</label><select id="requestType" name="requestType"><option value="general">Allgemeine Anfrage</option><option value="website">Website Development</option><option value="mobile-apps">Mobile Apps</option><option value="enterprise">Enterprise Development</option><option value="consulting">Consulting</option><option value="automation">Automation</option><option value="vezaiongen">VezaionGen VI</option></select></p>
-    <div class="values-grid"><p><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="200" required></p><p><label for="company">Unternehmen</label><input id="company" name="company" type="text" autocomplete="organization" maxlength="200" required></p><p><label for="email">E-Mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></p><p><label for="telephone">Telefon</label><input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="200" required></p></div>
+    <div class="values-grid">
+      <p><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="200" required></p>
+      <p><label for="company">Unternehmen <span class="optional-hint">(optional)</span></label><input id="company" name="company" type="text" autocomplete="organization" maxlength="200"></p>
+      <p><label for="email">E-Mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></p>
+      <p>
+        <label for="countrySelect">Land / Firmensitz <span class="optional-hint">(optional)</span></label>
+        <span class="country-filter-box">
+          <input id="countryFilter" class="country-search-input" type="search" placeholder="Land filtern (z. B. Österreich, Serbien...)" aria-label="Land filtern">
+          <select id="countrySelect" name="country">
+            <option value="">— Land wählen —</option>
+            <option value="Österreich" data-dial="+43">Österreich (+43)</option>
+            <option value="Deutschland" data-dial="+49">Deutschland (+49)</option>
+            <option value="Schweiz" data-dial="+41">Schweiz (+41)</option>
+            <option value="Serbien" data-dial="+381">Serbien (+381)</option>
+            <option value="Kroatien" data-dial="+385">Kroatien (+385)</option>
+            <option value="Bosnien und Herzegowina" data-dial="+387">Bosnien und Herzegowina (+387)</option>
+            <option value="Montenegro" data-dial="+382">Montenegro (+382)</option>
+            <option value="Slowenien" data-dial="+386">Slowenien (+386)</option>
+            <option value="Nordmazedonien" data-dial="+389">Nordmazedonien (+389)</option>
+            <option value="Italien" data-dial="+39">Italien (+39)</option>
+            <option value="Ungarn" data-dial="+36">Ungarn (+36)</option>
+            <option value="Niederlande" data-dial="+31">Niederlande (+31)</option>
+            <option value="Belgien" data-dial="+32">Belgien (+32)</option>
+            <option value="Frankreich" data-dial="+33">Frankreich (+33)</option>
+            <option value="Spanien" data-dial="+34">Spanien (+34)</option>
+            <option value="Schweden" data-dial="+46">Schweden (+46)</option>
+            <option value="Norwegen" data-dial="+47">Norwegen (+47)</option>
+            <option value="Polen" data-dial="+48">Polen (+48)</option>
+            <option value="Tschechien" data-dial="+420">Tschechien (+420)</option>
+            <option value="Slowakei" data-dial="+421">Slowakei (+421)</option>
+            <option value="Rumänien" data-dial="+40">Rumänien (+40)</option>
+            <option value="Bulgarien" data-dial="+359">Bulgarien (+359)</option>
+            <option value="Griechenland" data-dial="+30">Griechenland (+30)</option>
+            <option value="Türkei" data-dial="+90">Türkei (+90)</option>
+            <option value="Vereinigtes Königreich" data-dial="+44">Vereinigtes Königreich (+44)</option>
+            <option value="USA" data-dial="+1">USA (+1)</option>
+            <option value="Kanada" data-dial="+1">Kanada (+1)</option>
+            <option value="Australien" data-dial="+61">Australien (+61)</option>
+            <option value="Sonstiges Land" data-dial="">Sonstiges Land</option>
+          </select>
+        </span>
+      </p>
+      <p style="grid-column: 1 / -1;">
+        <label for="telephone">Telefon <span class="optional-hint">(optional)</span></label>
+        <span class="phone-row-group">
+          <select id="dialCodeSelect" name="dialCode" aria-label="Ländervorwahl">
+            <option value="">Vorwahl</option>
+            <option value="+43">🇦🇹 +43</option>
+            <option value="+49">🇩🇪 +49</option>
+            <option value="+41">🇨🇭 +41</option>
+            <option value="+381">🇷🇸 +381</option>
+            <option value="+385">🇭🇷 +385</option>
+            <option value="+387">🇧🇦 +387</option>
+            <option value="+382">🇲🇪 +382</option>
+            <option value="+386">🇸🇮 +386</option>
+            <option value="+389">🇲🇰 +389</option>
+            <option value="+39">🇮🇹 +39</option>
+            <option value="+36">🇭🇺 +36</option>
+            <option value="+31">🇳🇱 +31</option>
+            <option value="+32">🇧🇪 +32</option>
+            <option value="+33">🇫🇷 +33</option>
+            <option value="+34">🇪🇸 +34</option>
+            <option value="+46">🇸🇪 +46</option>
+            <option value="+47">🇳🇴 +47</option>
+            <option value="+48">🇵🇱 +48</option>
+            <option value="+420">🇨🇿 +420</option>
+            <option value="+421">🇸🇰 +421</option>
+            <option value="+40">🇷🇴 +40</option>
+            <option value="+359">🇧🇬 +359</option>
+            <option value="+30">🇬🇷 +30</option>
+            <option value="+90">🇹🇷 +90</option>
+            <option value="+44">🇬🇧 +44</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="+61">🇦🇺 +61</option>
+          </select>
+          <input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="200" placeholder="Nummer ohne oder mit Vorwahl">
+        </span>
+      </p>
+    </div>
     <p><label for="message">Nachricht</label><textarea id="message" name="message" rows="18" maxlength="6000" required></textarea></p>
     <p>Je präziser Sie Ihr Ziel, Engpässe oder vorhandene Systeme beschreiben, desto gezielter lassen sich Aufwand, Passung und nächste Schritte klären – ohne langwierige Vorabstimmungen.</p>
     <p class="consent-row"><label class="consent-label" for="privacyConsent"><input id="privacyConsent" name="privacyConsent" type="checkbox" required><span>Ich willige ein, dass NJB CodeMasters meine angegebenen Kontaktdaten und Anfrageinhalte zur Bearbeitung meiner Anfrage sowie zur Erstellung eines Angebots verarbeitet. Details regelt die <a href="datenschutz.html">Datenschutzerklärung</a>.</span></label></p>
@@ -311,10 +434,133 @@ body {
         bar.appendChild(link);
         h1.parentNode.insertBefore(bar, h1);
     }
+
+    function initCountryAndDialFilter() {
+        const filterInput = document.getElementById('countryFilter');
+        const countrySelect = document.getElementById('countrySelect');
+        const dialSelect = document.getElementById('dialCodeSelect');
+        if (!countrySelect) return;
+
+        const allOptions = Array.from(countrySelect.options).map((opt, index) => ({
+            value: opt.value,
+            text: opt.text,
+            dial: opt.dataset.dial || '',
+            isPlaceholder: index === 0
+        }));
+
+        if (filterInput) {
+            filterInput.addEventListener('input', function () {
+                const q = filterInput.value.trim().toLowerCase();
+                const currentValue = countrySelect.value;
+
+                countrySelect.innerHTML = '';
+                allOptions.forEach((item) => {
+                    if (item.isPlaceholder) {
+                        const opt = document.createElement('option');
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        opt.dataset.dial = item.dial;
+                        countrySelect.appendChild(opt);
+                        return;
+                    }
+                    const matches = !q || item.text.toLowerCase().includes(q) || item.dial.toLowerCase().includes(q);
+                    if (matches) {
+                        const opt = document.createElement('option');
+                        opt.value = item.value;
+                        opt.text = item.text;
+                        opt.dataset.dial = item.dial;
+                        countrySelect.appendChild(opt);
+                    }
+                });
+
+                if (Array.from(countrySelect.options).some((o) => o.value === currentValue)) {
+                    countrySelect.value = currentValue;
+                } else {
+                    const firstReal = Array.from(countrySelect.options).find((o) => o.value !== '');
+                    if (firstReal && q) {
+                        countrySelect.value = firstReal.value;
+                        syncDialFromCountry();
+                    }
+                }
+            });
+        }
+
+        function syncDialFromCountry() {
+            if (!dialSelect) return;
+            const selectedOpt = countrySelect.options[countrySelect.selectedIndex];
+            const dial = selectedOpt ? (selectedOpt.dataset.dial || '') : '';
+            if (dial && Array.from(dialSelect.options).some((o) => o.value === dial)) {
+                dialSelect.value = dial;
+            }
+        }
+
+        countrySelect.addEventListener('change', syncDialFromCountry);
+    }
+
+    function initSentFeedback() {
+        const form = document.getElementById('consultationForm');
+        const banner = document.getElementById('sentBanner');
+        const statusEl = document.getElementById('draftStatus');
+        const topTarget = document.getElementById('contactTop') || document.querySelector('.main .section');
+        if (!form || !banner) return;
+
+        let wasSubmitting = false;
+
+        function scrollToTopSmooth() {
+            if (topTarget) {
+                const y = topTarget.getBoundingClientRect().top + window.scrollY - 96;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function showSentState() {
+            banner.hidden = false;
+            scrollToTopSmooth();
+        }
+
+        form.addEventListener('submit', function () {
+            banner.hidden = true;
+            wasSubmitting = true;
+        });
+
+        if (statusEl && typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(function () {
+                const txt = (statusEl.textContent || '').trim();
+                if (!txt) return;
+                const isError = /fehler|error|fehlgeschlagen|ungültig|invalid/i.test(txt);
+                const isSuccess = /gesendet|sent|erfolgreich|bestätig|abgeschickt|послат|успешн/i.test(txt);
+                if (isSuccess && !isError) {
+                    showSentState();
+                    wasSubmitting = false;
+                }
+            });
+            observer.observe(statusEl, { childList: true, characterData: true, subtree: true });
+        }
+
+        setInterval(function () {
+            if (!wasSubmitting) return;
+            const nameVal = (document.getElementById('name')?.value || '').trim();
+            const msgVal = (document.getElementById('message')?.value || '').trim();
+            const statusTxt = (statusEl?.textContent || '').trim();
+            if (!nameVal && !msgVal && !/fehler|error|fehlgeschlagen/i.test(statusTxt)) {
+                showSentState();
+                wasSubmitting = false;
+            }
+        }, 300);
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initOriginBackLink);
+        document.addEventListener('DOMContentLoaded', function () {
+            initOriginBackLink();
+            initCountryAndDialFilter();
+            initSentFeedback();
+        });
     } else {
         initOriginBackLink();
+        initCountryAndDialFilter();
+        initSentFeedback();
     }
 })();
 </script>
