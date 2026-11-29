@@ -235,6 +235,7 @@
                 margin-bottom: 8px;
             }
             .ai-quick-prompts.is-collapsed { display: none !important; }
+            .ai-quick-prompts:has(+ .ai-input-row .ai-input:not(:placeholder-shown)) { display: none !important; }
             .ai-chip {
                 display: block;
                 box-sizing: border-box;
@@ -354,8 +355,8 @@
         input.style.height = Math.min(contentHeight, maxHeight) + 'px';
         input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
 
-        const isMobileViewport = window.matchMedia('(max-width: 640px)').matches;
-        quickPrompts.classList.toggle('is-collapsed', isMobileViewport && contentHeight > minHeight + 8);
+        const isCompactChat = window.matchMedia('(max-width: 640px)').matches || isTouchDevice();
+        quickPrompts.classList.toggle('is-collapsed', isCompactChat && input.value.trim().length > 0);
     };
     input.addEventListener('input', autoResizeInput);
     input.addEventListener('keydown', (event) => {
