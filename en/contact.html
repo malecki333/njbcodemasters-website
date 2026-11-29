@@ -291,60 +291,58 @@ body {
     box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35);
 }
 
-/* Single-Row Phone + Dial Picker */
+/* Aligned Single-Row Phone + Editable Dial Code */
 #consultationForm .phone-row-group {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: stretch !important;
-    gap: 0.5rem;
-    width: 100%;
-    max-width: 100%;
+    display: grid !important;
+    grid-template-columns: 150px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 0.55rem;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
     position: relative;
     z-index: 50;
 }
 .dial-picker-wrap {
     position: relative;
-    flex: 0 0 126px;
-    width: 126px;
-}
-.dial-picker-btn {
     width: 100%;
-    height: 100%;
-    min-height: 44px;
-    padding: 0.55rem 0.65rem;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.3);
-    background: rgba(15, 23, 42, 0.55);
-    color: inherit;
-    font: inherit;
-    font-size: 0.9rem;
+    min-width: 0;
+}
+.dial-selected-flag {
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 14px;
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
-    cursor: pointer;
+    justify-content: center;
+    pointer-events: none;
+    border-radius: 2px;
+    overflow: hidden;
+}
+#consultationForm #dialCodeInput.dial-code-field {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-left: 2.15rem !important;
+    padding-right: 0.55rem !important;
+    text-align: left !important;
+    font-variant-numeric: tabular-nums;
     box-sizing: border-box;
-}
-[data-theme="light"] .dial-picker-btn {
-    background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(100, 116, 139, 0.35);
-}
-.dial-picker-btn-left {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
 }
 .dial-dropdown-list {
     left: 0;
     right: auto;
-    width: 245px;
+    width: 250px;
     max-height: 185px;
 }
 #consultationForm #telephone.phone-number-field {
-    flex: 1 1 auto !important;
-    width: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
     min-width: 0 !important;
-    max-width: none !important;
     margin: 0 !important;
     text-align: left !important;
     padding-left: 0.85rem !important;
@@ -431,9 +429,8 @@ body {
     #consultationForm .values-grid {
         grid-template-columns: 1fr;
     }
-    .dial-picker-wrap {
-        flex: 0 0 114px;
-        width: 114px;
+    #consultationForm .phone-row-group {
+        grid-template-columns: 132px minmax(0, 1fr) !important;
     }
     .dial-dropdown-list {
         width: 225px;
@@ -471,11 +468,8 @@ body {
         <label for="telephone">Telephone <span class="optional-hint">(optional)</span></label>
         <span class="phone-row-group">
           <span class="dial-picker-wrap" id="dialPickerWrap">
-            <input type="hidden" id="dialCodeHidden" name="dialCode" value="">
-            <button id="dialPickerBtn" class="dial-picker-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Country calling code">
-              <span class="dial-picker-btn-left" id="dialPickerDisplay"><span>Code</span></span>
-              <span>▾</span>
-            </button>
+            <span id="dialSelectedFlag" class="dial-selected-flag" aria-hidden="true"></span>
+            <input id="dialCodeInput" class="dial-code-field" name="dialCode" type="text" autocomplete="off" maxlength="16" placeholder="Code (+...)" aria-label="Country calling code" aria-autocomplete="list" aria-expanded="false">
             <ul id="dialDropdown" class="picker-dropdown-list dial-dropdown-list" role="listbox"></ul>
           </span>
           <input id="telephone" class="phone-number-field" name="telephone" type="tel" autocomplete="tel" maxlength="200" placeholder="Phone number">
@@ -641,15 +635,16 @@ body {
         const countryDropdown = document.getElementById('countryDropdown');
 
         const dialWrap = document.getElementById('dialPickerWrap');
-        const dialHidden = document.getElementById('dialCodeHidden');
-        const dialBtn = document.getElementById('dialPickerBtn');
-        const dialDisplay = document.getElementById('dialPickerDisplay');
+        const dialInput = document.getElementById('dialCodeInput');
+        const dialFlagEl = document.getElementById('dialSelectedFlag');
         const dialDropdown = document.getElementById('dialDropdown');
 
-        if (!countryInput || !countryDropdown || !dialBtn || !dialDropdown) return;
+        if (!countryInput || !countryDropdown || !dialInput || !dialDropdown) return;
 
         let activeCountryIndex = -1;
         let currentCountryMatches = COUNTRIES.slice();
+        let activeDialIndex = -1;
+        let currentDialMatches = DIAL_CODES.slice();
 
         function findCountryByQuery(rawQuery) {
             const q = normalizeText(rawQuery);
@@ -660,23 +655,26 @@ body {
             }) || null;
         }
 
-        function setDialSelection(item) {
-            if (!item) {
-                dialHidden.value = '';
-                dialDisplay.innerHTML = '<span>Code</span>';
-                return;
-            }
-            dialHidden.value = item.dial;
-            dialDisplay.innerHTML = `${getFlagSvg(item.code)}<span>${item.dial}</span>`;
+        function findDialCountry(rawDial) {
+            const cleaned = String(rawDial || '').trim().replace(/\s+/g, '');
+            if (!cleaned) return null;
+            const withPlus = cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
+            return DIAL_CODES.find((d) => d.dial === withPlus || d.dial === cleaned) || null;
         }
 
         function setCountryFlag(item) {
             countryFlagEl.innerHTML = item ? getFlagSvg(item.code) : '';
         }
 
+        function setDialValue(dialText, matchedCountry) {
+            dialInput.value = dialText || '';
+            const item = matchedCountry || findDialCountry(dialText);
+            dialFlagEl.innerHTML = item ? getFlagSvg(item.code) : '';
+        }
+
         function openCountryList() {
             dialDropdown.classList.remove('is-open');
-            dialBtn.setAttribute('aria-expanded', 'false');
+            dialInput.setAttribute('aria-expanded', 'false');
             countryDropdown.classList.add('is-open');
             countryInput.setAttribute('aria-expanded', 'true');
         }
@@ -690,19 +688,25 @@ body {
         function openDialList() {
             closeCountryList();
             dialDropdown.classList.add('is-open');
-            dialBtn.setAttribute('aria-expanded', 'true');
+            dialInput.setAttribute('aria-expanded', 'true');
         }
 
         function closeDialList() {
             dialDropdown.classList.remove('is-open');
-            dialBtn.setAttribute('aria-expanded', 'false');
+            dialInput.setAttribute('aria-expanded', 'false');
+            activeDialIndex = -1;
         }
 
         function chooseCountry(item) {
             countryInput.value = item.name;
             setCountryFlag(item);
-            setDialSelection(item);
+            setDialValue(item.dial, item);
             closeCountryList();
+        }
+
+        function chooseDial(item) {
+            setDialValue(item.dial, item);
+            closeDialList();
         }
 
         function renderCountryOptions(queryText) {
@@ -744,45 +748,58 @@ body {
             openCountryList();
         }
 
-        function renderDialOptions() {
-            dialDropdown.innerHTML = '';
-            const clearLi = document.createElement('li');
-            clearLi.className = 'picker-dropdown-item';
-            clearLi.innerHTML = `<span class="picker-item-left"><span class="picker-item-name">— No code —</span></span>`;
-            clearLi.addEventListener('pointerdown', function (e) {
-                e.preventDefault();
-                setDialSelection(null);
-                closeDialList();
-            });
-            dialDropdown.appendChild(clearLi);
+        function renderDialOptions(queryText) {
+            const q = normalizeText(queryText);
+            currentDialMatches = q
+                ? DIAL_CODES.filter((d) => {
+                    const dialNoPlus = d.dial.replace(/^\+/, '');
+                    return normalizeText(d.dial).includes(q)
+                        || dialNoPlus.includes(q)
+                        || normalizeText(d.name).includes(q)
+                        || normalizeText(d.code).includes(q)
+                        || (Array.isArray(d.aliases) && d.aliases.some((a) => normalizeText(a).includes(q)));
+                })
+                : DIAL_CODES.slice();
 
-            DIAL_CODES.forEach((item) => {
+            dialDropdown.innerHTML = '';
+            activeDialIndex = -1;
+
+            if (!currentDialMatches.length) {
+                const empty = document.createElement('li');
+                empty.className = 'picker-dropdown-empty';
+                empty.textContent = 'Custom code kept';
+                dialDropdown.appendChild(empty);
+                openDialList();
+                return;
+            }
+
+            currentDialMatches.forEach((item) => {
                 const li = document.createElement('li');
                 li.className = 'picker-dropdown-item';
                 li.setAttribute('role', 'option');
                 li.innerHTML = `<span class="picker-item-left">${getFlagSvg(item.code)}<span class="picker-item-name">${item.name}</span></span><span class="picker-item-dial">${item.dial}</span>`;
                 li.addEventListener('pointerdown', function (e) {
                     e.preventDefault();
-                    setDialSelection(item);
-                    closeDialList();
+                    chooseDial(item);
                 });
                 dialDropdown.appendChild(li);
             });
+
+            openDialList();
         }
 
-        function highlightCountryItem(idx) {
-            const items = countryDropdown.querySelectorAll('.picker-dropdown-item');
+        function highlightItem(listEl, idx, stateSetter) {
+            const items = listEl.querySelectorAll('.picker-dropdown-item');
             if (!items.length) return;
-            activeCountryIndex = (idx + items.length) % items.length;
+            const nextIdx = (idx + items.length) % items.length;
+            stateSetter(nextIdx);
             items.forEach((el, i) => {
-                el.classList.toggle('is-active', i === activeCountryIndex);
-                if (i === activeCountryIndex) {
+                el.classList.toggle('is-active', i === nextIdx);
+                if (i === nextIdx) {
                     el.scrollIntoView({ block: 'nearest' });
                 }
             });
         }
-
-        renderDialOptions();
 
         countryInput.addEventListener('focus', function () {
             renderCountryOptions(countryInput.value);
@@ -793,107 +810,4 @@ body {
         });
 
         countryInput.addEventListener('input', function () {
-            const exact = findCountryByQuery(countryInput.value);
-            setCountryFlag(exact);
-            if (exact) {
-                setDialSelection(exact);
-            }
-            renderCountryOptions(countryInput.value);
-        });
-
-        countryInput.addEventListener('keydown', function (e) {
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                if (!countryDropdown.classList.contains('is-open')) {
-                    renderCountryOptions(countryInput.value);
-                }
-                highlightCountryItem(activeCountryIndex + 1);
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (!countryDropdown.classList.contains('is-open')) {
-                    renderCountryOptions(countryInput.value);
-                }
-                highlightCountryItem(activeCountryIndex - 1);
-            } else if (e.key === 'Enter') {
-                if (countryDropdown.classList.contains('is-open') && currentCountryMatches.length > 0) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const picked = activeCountryIndex >= 0 ? currentCountryMatches[activeCountryIndex] : currentCountryMatches[0];
-                    chooseCountry(picked);
-                }
-            } else if (e.key === 'Escape') {
-                closeCountryList();
-            }
-        });
-
-        dialBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (dialDropdown.classList.contains('is-open')) {
-                closeDialList();
-            } else {
-                openDialList();
-            }
-        });
-
-        document.addEventListener('pointerdown', function (e) {
-            if (countryWrap && !countryWrap.contains(e.target)) {
-                closeCountryList();
-            }
-            if (dialWrap && !dialWrap.contains(e.target)) {
-                closeDialList();
-            }
-        });
-    }
-
-    function initSentFeedback() {
-        const form = document.getElementById('consultationForm');
-        const banner = document.getElementById('sentBanner');
-        const statusEl = document.getElementById('draftStatus');
-        const topTarget = document.getElementById('contactTop') || document.querySelector('.main .section');
-        if (!form || !banner || !statusEl) return;
-
-        function scrollToTopSmooth() {
-            if (topTarget) {
-                const y = topTarget.getBoundingClientRect().top + window.scrollY - 96;
-                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        form.addEventListener('submit', function () {
-            banner.hidden = true;
-        });
-
-        if (typeof MutationObserver !== 'undefined') {
-            const observer = new MutationObserver(function () {
-                const txt = (statusEl.textContent || '').trim();
-                if (!txt) return;
-                const isError = /error|failed|invalid|fehler|fehlgeschlagen|ungültig|грешка/i.test(txt);
-                const isSuccess = /thank you! your enquiry has been sent|vielen dank! ihre anfrage wurde erfolgreich|хвала! ваш упит је успешно послат/i.test(txt);
-                if (isSuccess && !isError) {
-                    banner.hidden = false;
-                    scrollToTopSmooth();
-                } else if (isError) {
-                    banner.hidden = true;
-                }
-            });
-            observer.observe(statusEl, { childList: true, characterData: true, subtree: true });
-        }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
-            initOriginBackLink();
-            initCountryAndDialPickers();
-            initSentFeedback();
-        });
-    } else {
-        initOriginBackLink();
-        initCountryAndDialPickers();
-        initSentFeedback();
-    }
-})();
-</script>
-</body></html>
+            const exact = findCountryBy
