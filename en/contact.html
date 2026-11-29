@@ -157,9 +157,11 @@ body {
     font-size: 0.85em;
     font-weight: 400;
 }
-#consultationForm input,
-#consultationForm select,
-#consultationForm textarea {
+#consultationForm .values-grid > p > input,
+#consultationForm .values-grid > p > select,
+#consultationForm > p > input,
+#consultationForm > p > select,
+#consultationForm > p > textarea {
     width: 100%;
     max-width: 680px;
     margin-inline: auto;
@@ -180,27 +182,16 @@ body {
     overflow: visible !important;
 }
 
-/* Custom Country Typeahead + Compact Scrollable Dropdown */
+/* Country Typeahead + Compact Scrollable Dropdown */
 .country-lookup-wrap {
     position: relative;
     display: block;
     width: 100%;
     z-index: 60;
 }
-.country-lookup-row {
-    display: flex;
-    align-items: stretch;
-    width: 100%;
-    gap: 0.35rem;
-}
-.country-lookup-row input {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding-left: 2.15rem !important;
-}
 .country-selected-flag {
     position: absolute;
-    left: 0.65rem;
+    left: 0.7rem;
     top: 50%;
     transform: translateY(-50%);
     width: 20px;
@@ -212,28 +203,20 @@ body {
     border-radius: 2px;
     overflow: hidden;
 }
-.country-toggle-btn {
-    flex: 0 0 38px;
-    border-radius: 8px;
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(15, 23, 42, 0.75);
-    color: inherit;
-    font-size: 0.9rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+#consultationForm #countryInput.country-search-field {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 2.25rem !important;
+    padding-right: 0.75rem !important;
+    text-align: left !important;
+    box-sizing: border-box;
 }
-[data-theme="light"] .country-toggle-btn {
-    background: rgba(241, 245, 249, 0.95);
-    border-color: rgba(100, 116, 139, 0.35);
-}
+
 .picker-dropdown-list {
     display: none;
     position: absolute;
     top: calc(100% + 4px);
     left: 0;
-    right: 0;
     z-index: 9999;
     max-height: 185px;
     overflow-y: auto;
@@ -247,6 +230,10 @@ body {
     color: #f8fafc;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
     text-align: left;
+}
+.country-dropdown-list {
+    right: 0;
+    width: auto;
 }
 .picker-dropdown-list.is-open {
     display: block !important;
@@ -262,7 +249,7 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 0.55rem;
-    padding: 0.45rem 0.65rem;
+    padding: 0.46rem 0.65rem;
     border-radius: 7px;
     font-size: 0.88rem;
     cursor: pointer;
@@ -304,24 +291,27 @@ body {
     box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35);
 }
 
-/* Custom Compact Scrollable Dial-Code Picker + Phone Input */
-.phone-row-group {
-    display: grid;
-    grid-template-columns: 122px minmax(0, 1fr);
+/* Single-Row Phone + Dial Picker */
+#consultationForm .phone-row-group {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
     gap: 0.5rem;
     width: 100%;
+    max-width: 100%;
     position: relative;
     z-index: 50;
 }
 .dial-picker-wrap {
     position: relative;
-    width: 100%;
+    flex: 0 0 124px;
+    width: 124px;
 }
 .dial-picker-btn {
     width: 100%;
     height: 100%;
     min-height: 44px;
-    padding: 0.55rem 0.6rem;
+    padding: 0.55rem 0.65rem;
     border-radius: 8px;
     border: 1px solid rgba(148, 163, 184, 0.3);
     background: rgba(15, 23, 42, 0.55);
@@ -333,6 +323,7 @@ body {
     justify-content: space-between;
     gap: 0.35rem;
     cursor: pointer;
+    box-sizing: border-box;
 }
 [data-theme="light"] .dial-picker-btn {
     background: rgba(255, 255, 255, 0.9);
@@ -344,8 +335,20 @@ body {
     gap: 0.4rem;
 }
 .dial-dropdown-list {
-    width: 230px;
+    left: 0;
+    right: auto;
+    width: 240px;
     max-height: 185px;
+}
+#consultationForm #telephone.phone-number-field {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    text-align: left !important;
+    padding-left: 0.85rem !important;
+    box-sizing: border-box;
 }
 
 #consultationForm > p:not(:has(label)):not(.cta-lead):not(.consent-row) {
@@ -428,11 +431,12 @@ body {
     #consultationForm .values-grid {
         grid-template-columns: 1fr;
     }
-    .phone-row-group {
-        grid-template-columns: 112px minmax(0, 1fr);
+    .dial-picker-wrap {
+        flex: 0 0 112px;
+        width: 112px;
     }
     .dial-dropdown-list {
-        width: 210px;
+        width: 220px;
     }
     #consultationForm .btn {
         width: auto;
@@ -458,12 +462,9 @@ body {
       <p>
         <label for="countryInput">Country / Location <span class="optional-hint">(optional)</span></label>
         <span class="country-lookup-wrap" id="countryLookupWrap">
-          <span class="country-lookup-row">
-            <span id="countrySelectedFlag" class="country-selected-flag" aria-hidden="true"></span>
-            <input id="countryInput" name="country" type="text" autocomplete="off" maxlength="120" placeholder="Type country (e.g. Austria, Serbia)..." aria-autocomplete="list" aria-expanded="false">
-            <button id="countryToggleBtn" class="country-toggle-btn" type="button" aria-label="Show country list">▾</button>
-          </span>
-          <ul id="countryDropdown" class="picker-dropdown-list" role="listbox"></ul>
+          <span id="countrySelectedFlag" class="country-selected-flag" aria-hidden="true"></span>
+          <input id="countryInput" class="country-search-field" name="country" type="text" autocomplete="off" maxlength="120" placeholder="Type country (e.g. Austria, Serbia)..." aria-autocomplete="list" aria-expanded="false">
+          <ul id="countryDropdown" class="picker-dropdown-list country-dropdown-list" role="listbox"></ul>
         </span>
       </p>
       <p style="grid-column: 1 / -1;">
@@ -477,7 +478,7 @@ body {
             </button>
             <ul id="dialDropdown" class="picker-dropdown-list dial-dropdown-list" role="listbox"></ul>
           </span>
-          <input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="200" placeholder="Phone number">
+          <input id="telephone" class="phone-number-field" name="telephone" type="tel" autocomplete="tel" maxlength="200" placeholder="Phone number">
         </span>
       </p>
     </div>
@@ -598,7 +599,6 @@ body {
         const countryWrap = document.getElementById('countryLookupWrap');
         const countryInput = document.getElementById('countryInput');
         const countryFlagEl = document.getElementById('countrySelectedFlag');
-        const countryToggleBtn = document.getElementById('countryToggleBtn');
         const countryDropdown = document.getElementById('countryDropdown');
 
         const dialWrap = document.getElementById('dialPickerWrap');
@@ -675,7 +675,7 @@ body {
                 return;
             }
 
-            currentCountryMatches.forEach((item, idx) => {
+            currentCountryMatches.forEach((item) => {
                 const li = document.createElement('li');
                 li.className = 'picker-dropdown-item';
                 li.setAttribute('role', 'option');
@@ -768,17 +768,6 @@ body {
                 }
             } else if (e.key === 'Escape') {
                 closeCountryList();
-            }
-        });
-
-        countryToggleBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (countryDropdown.classList.contains('is-open')) {
-                closeCountryList();
-            } else {
-                countryInput.focus();
-                renderCountryOptions('');
             }
         });
 
