@@ -206,6 +206,7 @@ body {
 #consultationForm #countryInput.country-search-field {
     width: 100% !important;
     max-width: 100% !important;
+    margin: 0 !important;
     padding-left: 2.25rem !important;
     padding-right: 0.75rem !important;
     text-align: left !important;
@@ -291,11 +292,12 @@ body {
     box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35);
 }
 
-/* Aligned Single-Row Phone + Editable Dial Code */
+/* Single-Row Phone + Editable Dial Code (Flexbox so CSS never wraps) */
 #consultationForm .phone-row-group {
-    display: grid !important;
-    grid-template-columns: 150px minmax(0, 1fr) !important;
+    display: flex !important;
+    flex-direction: row !important;
     align-items: center !important;
+    justify-content: stretch !important;
     gap: 0.55rem;
     width: 100% !important;
     max-width: 100% !important;
@@ -305,7 +307,8 @@ body {
 }
 .dial-picker-wrap {
     position: relative;
-    width: 100%;
+    flex: 0 0 148px;
+    width: 148px;
     min-width: 0;
 }
 .dial-selected-flag {
@@ -340,9 +343,10 @@ body {
     max-height: 185px;
 }
 #consultationForm #telephone.phone-number-field {
-    width: 100% !important;
-    max-width: 100% !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
     min-width: 0 !important;
+    max-width: none !important;
     margin: 0 !important;
     text-align: left !important;
     padding-left: 0.85rem !important;
@@ -429,8 +433,9 @@ body {
     #consultationForm .values-grid {
         grid-template-columns: 1fr;
     }
-    #consultationForm .phone-row-group {
-        grid-template-columns: 132px minmax(0, 1fr) !important;
+    .dial-picker-wrap {
+        flex: 0 0 128px;
+        width: 128px;
     }
     .dial-dropdown-list {
         width: 225px;
@@ -738,7 +743,7 @@ body {
                 li.className = 'picker-dropdown-item';
                 li.setAttribute('role', 'option');
                 li.innerHTML = `<span class="picker-item-left">${getFlagSvg(item.code)}<span class="picker-item-name">${item.name}</span></span><span class="picker-item-dial">${item.dial}</span>`;
-                li.addEventListener('pointerdown', function (e) {
+                li.addEventListener('mousedown', function (e) {
                     e.preventDefault();
                     chooseCountry(item);
                 });
@@ -778,7 +783,7 @@ body {
                 li.className = 'picker-dropdown-item';
                 li.setAttribute('role', 'option');
                 li.innerHTML = `<span class="picker-item-left">${getFlagSvg(item.code)}<span class="picker-item-name">${item.name}</span></span><span class="picker-item-dial">${item.dial}</span>`;
-                li.addEventListener('pointerdown', function (e) {
+                li.addEventListener('mousedown', function (e) {
                     e.preventDefault();
                     chooseDial(item);
                 });
@@ -810,4 +815,128 @@ body {
         });
 
         countryInput.addEventListener('input', function () {
-            const exact = findCountryBy
+            const exact = findCountryByQuery(countryInput.value);
+            setCountryFlag(exact);
+            if (exact) {
+                setDialValue(exact.dial, exact);
+            }
+            renderCountryOptions(countryInput.value);
+        });
+
+        countryInput.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!countryDropdown.classList.contains('is-open')) renderCountryOptions(countryInput.value);
+                highlightItem(countryDropdown, activeCountryIndex + 1, (n) => { activeCountryIndex = n; });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!countryDropdown.classList.contains('is-open')) renderCountryOptions(countryInput.value);
+                highlightItem(countryDropdown, activeCountryIndex - 1, (n) => { activeCountryIndex = n; });
+            } else if (e.key === 'Enter') {
+                if (countryDropdown.classList.contains('is-open') && currentCountryMatches.length > 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const picked = activeCountryIndex >= 0 ? currentCountryMatches[activeCountryIndex] : currentCountryMatches[0];
+                    chooseCountry(picked);
+                }
+            } else if (e.key === 'Escape') {
+                closeCountryList();
+            }
+        });
+
+        dialInput.addEventListener('focus', function () {
+            renderDialOptions('');
+        });
+
+        dialInput.addEventListener('click', function () {
+            renderDialOptions('');
+        });
+
+        dialInput.addEventListener('input', function () {
+            const matched = findDialCountry(dialInput.value);
+            dialFlagEl.innerHTML = matched ? getFlagSvg(matched.code) : '';
+            renderDialOptions(dialInput.value);
+        });
+
+        dialInput.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!dialDropdown.classList.contains('is-open')) renderDialOptions(dialInput.value);
+                highlightItem(dialDropdown, activeDialIndex + 1, (n) => { activeDialIndex = n; });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!dialDropdown.classList.contains('is-open')) renderDialOptions(dialInput.value);
+                highlightItem(dialDropdown, activeDialIndex - 1, (n) => { activeDialIndex = n; });
+            } else if (e.key === 'Enter') {
+                if (dialDropdown.classList.contains('is-open') && currentDialMatches.length > 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const picked = activeDialIndex >= 0 ? currentDialMatches[activeDialIndex] : currentDialMatches[0];
+                    chooseDial(picked);
+                }
+            } else if (e.key === 'Escape') {
+                closeDialList();
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (countryWrap && !countryWrap.contains(e.target)) {
+                closeCountryList();
+            }
+            if (dialWrap && !dialWrap.contains(e.target)) {
+                closeDialList();
+            }
+        });
+    }
+
+    function initSentFeedback() {
+        const form = document.getElementById('consultationForm');
+        const banner = document.getElementById('sentBanner');
+        const statusEl = document.getElementById('draftStatus');
+        const topTarget = document.getElementById('contactTop') || document.querySelector('.main .section');
+        if (!form || !banner || !statusEl) return;
+
+        function scrollToTopSmooth() {
+            if (topTarget) {
+                const y = topTarget.getBoundingClientRect().top + window.scrollY - 96;
+                window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        form.addEventListener('submit', function () {
+            banner.hidden = true;
+        });
+
+        if (typeof MutationObserver !== 'undefined') {
+            const observer = new MutationObserver(function () {
+                const txt = (statusEl.textContent || '').trim();
+                if (!txt) return;
+                const isError = /error|failed|invalid|fehler|fehlgeschlagen|ungültig|грешка/i.test(txt);
+                const isSuccess = /thank you! your enquiry has been sent|vielen dank! ihre anfrage wurde erfolgreich|хвала! ваш упит је успешно послат/i.test(txt);
+                if (isSuccess && !isError) {
+                    banner.hidden = false;
+                    scrollToTopSmooth();
+                } else if (isError) {
+                    banner.hidden = true;
+                }
+            });
+            observer.observe(statusEl, { childList: true, characterData: true, subtree: true });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+            initOriginBackLink();
+            initCountryAndDialPickers();
+            initSentFeedback();
+        });
+    } else {
+        initOriginBackLink();
+        initCountryAndDialPickers();
+        initSentFeedback();
+    }
+})();
+</script>
+</body></html>
