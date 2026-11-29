@@ -234,8 +234,9 @@
                 padding-bottom: 0;
                 margin-bottom: 8px;
             }
-            .ai-quick-prompts.is-collapsed { display: none !important; }
-            .ai-quick-prompts:has(+ .ai-input-row .ai-input:not(:placeholder-shown)) { display: none !important; }
+            .ai-quick-prompts.is-collapsed,
+            .ai-quick-prompts[hidden] { display: none !important; }
+            #ai-chat-window:has(.ai-input:not(:placeholder-shown)) .ai-quick-prompts { display: none !important; }
             .ai-chip {
                 display: block;
                 box-sizing: border-box;
@@ -356,7 +357,9 @@
         input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
 
         const isCompactChat = window.matchMedia('(max-width: 640px)').matches || isTouchDevice();
-        quickPrompts.classList.toggle('is-collapsed', isCompactChat && input.value.trim().length > 0);
+        const hidePrompts = isCompactChat && input.value.trim().length > 0;
+        quickPrompts.hidden = hidePrompts;
+        quickPrompts.classList.toggle('is-collapsed', hidePrompts);
     };
     input.addEventListener('input', autoResizeInput);
     input.addEventListener('keydown', (event) => {
