@@ -234,6 +234,7 @@
                 padding-bottom: 0;
                 margin-bottom: 8px;
             }
+            .ai-quick-prompts.is-collapsed { display: none !important; }
             .ai-chip {
                 display: block;
                 box-sizing: border-box;
@@ -346,10 +347,15 @@
 
     const autoResizeInput = () => {
         input.style.height = 'auto';
-        const maxHeight = parseFloat(window.getComputedStyle(input).maxHeight) || 120;
+        const inputStyle = window.getComputedStyle(input);
+        const maxHeight = parseFloat(inputStyle.maxHeight) || 120;
+        const minHeight = parseFloat(inputStyle.minHeight) || 40;
         const contentHeight = input.scrollHeight;
         input.style.height = Math.min(contentHeight, maxHeight) + 'px';
         input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
+
+        const isMobileViewport = window.matchMedia('(max-width: 640px)').matches;
+        quickPrompts.classList.toggle('is-collapsed', isMobileViewport && contentHeight > minHeight + 8);
     };
     input.addEventListener('input', autoResizeInput);
     input.addEventListener('keydown', (event) => {
