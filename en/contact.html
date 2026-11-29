@@ -133,6 +133,7 @@ body {
     margin-inline: auto;
     margin-bottom: 2rem !important;
     gap: 1.05rem;
+    overflow: visible;
 }
 #consultationForm > p,
 #consultationForm .values-grid > p {
@@ -174,13 +175,14 @@ body {
     width: 100%;
     max-width: 680px;
     margin-inline: auto;
+    overflow: visible;
 }
 .country-lookup-wrap {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
     width: 100%;
+    z-index: 30;
 }
 .country-lookup-row {
     display: flex;
@@ -197,14 +199,14 @@ body {
     padding: 0 0.75rem;
     border-radius: 8px;
     border: 1px solid rgba(148, 163, 184, 0.35);
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(15, 23, 42, 0.75);
     color: inherit;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     cursor: pointer;
     white-space: nowrap;
 }
 [data-theme="light"] .country-toggle-btn {
-    background: rgba(241, 245, 249, 0.9);
+    background: rgba(241, 245, 249, 0.95);
     border-color: rgba(100, 116, 139, 0.35);
 }
 .country-dropdown-list {
@@ -212,41 +214,41 @@ body {
     top: calc(100% + 4px);
     left: 0;
     right: 0;
-    z-index: 40;
-    max-height: 210px;
+    z-index: 999;
+    max-height: 220px;
     overflow-y: auto;
     margin: 0;
     padding: 0.3rem;
     list-style: none;
     border-radius: 10px;
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    border: 1px solid rgba(56, 189, 248, 0.55);
     background: #0f172a;
     color: #f8fafc;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
     text-align: left;
 }
 [data-theme="light"] .country-dropdown-list {
     background: #ffffff;
     color: #0f172a;
-    border-color: rgba(2, 132, 199, 0.4);
-    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    border-color: rgba(2, 132, 199, 0.45);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
 }
 .country-dropdown-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.48rem 0.7rem;
+    padding: 0.5rem 0.72rem;
     border-radius: 7px;
     font-size: 0.88rem;
     cursor: pointer;
 }
 .country-dropdown-item:hover,
 .country-dropdown-item.is-active {
-    background: rgba(56, 189, 248, 0.2);
+    background: rgba(56, 189, 248, 0.24);
 }
 .country-dropdown-dial {
-    opacity: 0.75;
+    opacity: 0.78;
     font-size: 0.82rem;
     flex-shrink: 0;
 }
@@ -258,7 +260,7 @@ body {
 }
 .phone-row-group {
     display: grid;
-    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-columns: 118px minmax(0, 1fr);
     gap: 0.5rem;
     width: 100%;
 }
@@ -347,7 +349,7 @@ body {
         grid-template-columns: 1fr;
     }
     .phone-row-group {
-        grid-template-columns: 102px minmax(0, 1fr);
+        grid-template-columns: 108px minmax(0, 1fr);
     }
     #consultationForm .btn {
         width: auto;
@@ -374,7 +376,7 @@ body {
         <label for="countryInput">Country / Location <span class="optional-hint">(optional)</span></label>
         <span class="country-lookup-wrap">
           <span class="country-lookup-row">
-            <input id="countryInput" name="country" type="text" autocomplete="country-name" maxlength="120" placeholder="Type to search country..." aria-autocomplete="list" aria-expanded="false">
+            <input id="countryInput" name="country" type="text" autocomplete="off" maxlength="120" placeholder="Type country (e.g. Austria, Serbia)..." aria-autocomplete="list" aria-expanded="false">
             <button id="countryToggleBtn" class="country-toggle-btn" type="button" aria-label="Show country list">▾</button>
           </span>
           <ul id="countryDropdown" class="country-dropdown-list" role="listbox" hidden></ul>
@@ -393,8 +395,25 @@ body {
             <option value="+387">🇧🇦 +387</option>
             <option value="+382">🇲🇪 +382</option>
             <option value="+386">🇸🇮 +386</option>
+            <option value="+389">🇲🇰 +389</option>
+            <option value="+39">🇮🇹 +39</option>
+            <option value="+36">🇭🇺 +36</option>
+            <option value="+31">🇳🇱 +31</option>
+            <option value="+32">🇧🇪 +32</option>
+            <option value="+33">🇫🇷 +33</option>
+            <option value="+34">🇪🇸 +34</option>
+            <option value="+46">🇸🇪 +46</option>
+            <option value="+47">🇳🇴 +47</option>
+            <option value="+48">🇵🇱 +48</option>
+            <option value="+420">🇨🇿 +420</option>
+            <option value="+421">🇸🇰 +421</option>
+            <option value="+40">🇷🇴 +40</option>
+            <option value="+359">🇧🇬 +359</option>
+            <option value="+30">🇬🇷 +30</option>
+            <option value="+90">🇹🇷 +90</option>
             <option value="+44">🇬🇧 +44</option>
             <option value="+1">🇺🇸 +1</option>
+            <option value="+61">🇦🇺 +61</option>
           </select>
           <input id="telephone" name="telephone" type="tel" autocomplete="tel" maxlength="200" placeholder="Phone number">
         </span>
@@ -425,9 +444,6 @@ body {
         { name: 'Montenegro', dial: '+382' },
         { name: 'Slovenia', dial: '+386' },
         { name: 'North Macedonia', dial: '+389' },
-        { name: 'United Kingdom', dial: '+44' },
-        { name: 'United States', dial: '+1' },
-        { name: 'Canada', dial: '+1' },
         { name: 'Italy', dial: '+39' },
         { name: 'Hungary', dial: '+36' },
         { name: 'Netherlands', dial: '+31' },
@@ -443,6 +459,9 @@ body {
         { name: 'Bulgaria', dial: '+359' },
         { name: 'Greece', dial: '+30' },
         { name: 'Turkey', dial: '+90' },
+        { name: 'United Kingdom', dial: '+44' },
+        { name: 'United States', dial: '+1' },
+        { name: 'Canada', dial: '+1' },
         { name: 'Australia', dial: '+61' }
     ];
 
@@ -535,7 +554,7 @@ body {
             if (!currentMatches.length) {
                 const empty = document.createElement('li');
                 empty.className = 'country-dropdown-empty';
-                empty.textContent = 'No matching country — you can keep custom text';
+                empty.textContent = 'No matching country — custom text kept';
                 dropdown.appendChild(empty);
                 dropdown.hidden = false;
                 input.setAttribute('aria-expanded', 'true');
@@ -595,30 +614,32 @@ body {
         });
 
         input.addEventListener('keydown', function (e) {
-            if (dropdown.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-                renderList(input.value);
-                highlightItem(0);
-                e.preventDefault();
-                return;
-            }
-            if (dropdown.hidden) return;
-
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
+                if (dropdown.hidden) {
+                    renderList(input.value);
+                }
                 highlightItem(activeIndex + 1);
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
+                if (dropdown.hidden) {
+                    renderList(input.value);
+                }
                 highlightItem(activeIndex - 1);
-            } else if (e.key === 'Enter' && activeIndex >= 0 && currentMatches[activeIndex]) {
-                e.preventDefault();
-                selectCountry(currentMatches[activeIndex]);
+            } else if (e.key === 'Enter') {
+                if (!dropdown.hidden && currentMatches.length > 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const chosen = activeIndex >= 0 ? currentMatches[activeIndex] : currentMatches[0];
+                    selectCountry(chosen);
+                }
             } else if (e.key === 'Escape') {
                 closeList();
             }
         });
 
         input.addEventListener('blur', function () {
-            setTimeout(closeList, 120);
+            setTimeout(closeList, 140);
         });
 
         if (toggleBtn) {
@@ -644,9 +665,7 @@ body {
         const banner = document.getElementById('sentBanner');
         const statusEl = document.getElementById('draftStatus');
         const topTarget = document.getElementById('contactTop') || document.querySelector('.main .section');
-        if (!form || !banner) return;
-
-        let wasSubmitting = false;
+        if (!form || !banner || !statusEl) return;
 
         function scrollToTopSmooth() {
             if (topTarget) {
@@ -657,40 +676,25 @@ body {
             }
         }
 
-        function showSentState() {
-            banner.hidden = false;
-            scrollToTopSmooth();
-        }
-
         form.addEventListener('submit', function () {
             banner.hidden = true;
-            wasSubmitting = true;
         });
 
-        if (statusEl && typeof MutationObserver !== 'undefined') {
+        if (typeof MutationObserver !== 'undefined') {
             const observer = new MutationObserver(function () {
                 const txt = (statusEl.textContent || '').trim();
                 if (!txt) return;
-                const isError = /error|failed|invalid|fehler|fehlgeschlagen|ungültig/i.test(txt);
-                const isSuccess = /sent|thank you|confirmation|gesendet|erfolgreich|послат|успешн/i.test(txt);
+                const isError = /error|failed|invalid|fehler|fehlgeschlagen|ungültig|грешка/i.test(txt);
+                const isSuccess = /thank you! your enquiry has been sent|vielen dank! ihre anfrage wurde erfolgreich|хвала! ваш упит је успешно послат/i.test(txt);
                 if (isSuccess && !isError) {
-                    showSentState();
-                    wasSubmitting = false;
+                    banner.hidden = false;
+                    scrollToTopSmooth();
+                } else if (isError) {
+                    banner.hidden = true;
                 }
             });
             observer.observe(statusEl, { childList: true, characterData: true, subtree: true });
         }
-
-        setInterval(function () {
-            if (!wasSubmitting) return;
-            const nameVal = (document.getElementById('name')?.value || '').trim();
-            const msgVal = (document.getElementById('message')?.value || '').trim();
-            const statusTxt = (statusEl?.textContent || '').trim();
-            if (!nameVal && !msgVal && !/error|failed|fehler|fehlgeschlagen/i.test(statusTxt)) {
-                showSentState();
-                wasSubmitting = false;
-            }
-        }, 300);
     }
 
     if (document.readyState === 'loading') {
