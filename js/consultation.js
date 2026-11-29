@@ -11,6 +11,8 @@
     const consentCheckbox = form.elements.namedItem('privacyConsent');
     const submitBtn = form.querySelector('button[type="submit"]');
     const status = document.getElementById('draftStatus');
+    const sentBanner = document.getElementById('sentBanner');
+    const topTarget = document.getElementById('contactTop') || document.querySelector('.main .section');
     const language = (document.documentElement.lang || document.body?.dataset?.language || 'de')
         .toLowerCase()
         .slice(0, 2);
@@ -23,7 +25,8 @@
             noEndpoint: 'Der Versand-Endpunkt ist noch nicht eingetragen (data-endpoint). Bitte wenden Sie sich direkt an nenad@njbcodemasters.com.',
             sending: 'Anfrage wird direkt an NJB CodeMasters gesendet…',
             success: 'Vielen Dank! Ihre Anfrage wurde erfolgreich übermittelt. Eine automatische Eingangsbestätigung wurde an Ihre E-Mail-Adresse gesendet; wir prüfen Ihr Anliegen und melden uns baldigst mit Ihrem Angebot.',
-            error: 'Beim direkten Versand ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder schreiben Sie an nenad@njbcodemasters.com.'
+            error: 'Beim direkten Versand ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder schreiben Sie an nenad@njbcodemasters.com.',
+            notProvided: 'Nicht angegeben'
         },
         en: {
             missingConfig: 'Contact request configuration is missing. Please email nenad@njbcodemasters.com directly.',
@@ -31,7 +34,8 @@
             noEndpoint: 'The submission endpoint is not set yet (data-endpoint). Please contact nenad@njbcodemasters.com directly.',
             sending: 'Sending enquiry directly to NJB CodeMasters…',
             success: 'Thank you! Your enquiry has been sent. An automated confirmation has been sent to your email address; we are reviewing your request and will get back to you shortly with your proposal.',
-            error: 'An error occurred while sending your enquiry. Please try again or email nenad@njbcodemasters.com directly.'
+            error: 'An error occurred while sending your enquiry. Please try again or email nenad@njbcodemasters.com directly.',
+            notProvided: 'Not provided'
         },
         sr: {
             missingConfig: 'Подешавања обрасца нису доступна. Пишите директно на nenad@njbcodemasters.com.',
@@ -39,7 +43,8 @@
             noEndpoint: 'Крајња тачка за слање још није подешена (data-endpoint). Контактирајте нас директно на nenad@njbcodemasters.com.',
             sending: 'Упит се шаље директно компанији NJB CodeMasters…',
             success: 'Хвала! Ваш упит је успешно послат. Аутоматска потврда пријема послата је на вашу е-пошту; прегледаћемо упит и у најкраћем року вам се јавити са понудом.',
-            error: 'Дошло је до грешке приликом слања упита. Покушајте поново или пишите директно на nenad@njbcodemasters.com.'
+            error: 'Дошло је до грешке приликом слања упита. Покушајте поново или пишите директно на nenad@njbcodemasters.com.',
+            notProvided: 'Није наведено'
         }
     };
 
@@ -94,6 +99,15 @@ Best regards`;
 
     function setStatus(text) {
         if (status) status.textContent = text;
+    }
+
+    function scrollToTopSmooth() {
+        if (topTarget) {
+            const y = topTarget.getBoundingClientRect().top + window.scrollY - 96;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 
     const query = new URLSearchParams(window.location.search);
@@ -159,8 +173,19 @@ Best regards`;
         const name = String(values.get('name') || '').trim();
         const company = String(values.get('company') || '').trim();
         const email = String(values.get('email') || '').trim();
-        const telephone = String(values.get('telephone') || '').trim();
+        const country = String(values.get('country') || '').trim();
+        const dialCode = String(values.get('dialCode') || '').trim();
+        const rawTelephone = String(values.get('telephone') || '').trim();
+        const telephone = rawTelephone
+            ? (dialCode && !rawTelephone.startsWith('+') && !rawTelephone.startsWith('00')
+                ? `${dialCode} ${rawTelephone}`
+                : rawTelephone)
+            : '';
         const consultation = requestType.value === 'vezaiongen';
+
+        const displayCompany = company || msgText.notProvided;
+        const displayCountry = country || msgText.notProvided;
+        const displayPhone = telephone || msgText.notProvided;
 
         const subject = consultation
             ? (language === 'sr'
@@ -176,13 +201,19 @@ Best regards`;
                         : 'NJB CodeMasters Enquiry'}: ${content.labels[requestType.value] || requestType.options[0].textContent}`);
 
         const formattedBody = language === 'sr'
-            ? message.value.replace(/^Компанија:$/m, `Компанија: ${company}`)
-                + `\n\nКонтакт подаци:\nИме: ${name}\nКомпанија: ${company}\nЕ-пошта: ${email}\nТелефон: ${telephone}`
+            ? message.value
+                .replace(/^Компанија:$/m, `Компанија: ${displayCompany}`)
+                .replace(/^Држава:$/m, `Држава: ${displayCountry}`)
+                + `\n\nКонтакт подаци:\nИме: ${name}\nКомпанија: ${displayCompany}\nДржава: ${displayCountry}\nЕ-пошта: ${email}\nТелефон: ${displayPhone}`
             : language === 'de'
-                ? message.value.replace('Unternehmen: [ ]', `Unternehmen: ${company}`)
-                    + `\n\nKontaktdaten:\nName: ${name}\nUnternehmen: ${company}\nE-Mail: ${email}\nTelefon: ${telephone}`
-                : message.value.replace('Company: [ ]', `Company: ${company}`)
-                    + `\n\nContact details:\nName: ${name}\nCompany: ${company}\nEmail: ${email}\nTelephone: ${telephone}`;
+                ? message.value
+                    .replace('Unternehmen: [ ]', `Unternehmen: ${displayCompany}`)
+                    .replace('Land: [ ]', `Land: ${displayCountry}`)
+                    + `\n\nKontaktdaten:\nName: ${name}\nUnternehmen: ${displayCompany}\nLand: ${displayCountry}\nE-Mail: ${email}\nTelefon: ${displayPhone}`
+                : message.value
+                    .replace('Company: [ ]', `Company: ${displayCompany}`)
+                    .replace('Country: [ ]', `Country: ${displayCountry}`)
+                    + `\n\nContact details:\nName: ${name}\nCompany: ${displayCompany}\nCountry: ${displayCountry}\nEmail: ${email}\nTelephone: ${displayPhone}`;
 
         const payload = {
             lang: ['de', 'en', 'sr'].includes(language) ? language : 'de',
@@ -191,6 +222,7 @@ Best regards`;
             subject,
             name,
             company,
+            country,
             email,
             telephone,
             message: formattedBody,
@@ -198,6 +230,7 @@ Best regards`;
             pageUrl: window.location.href
         };
 
+        if (sentBanner) sentBanner.hidden = true;
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.dataset.originalText = submitBtn.textContent;
@@ -216,9 +249,11 @@ Best regards`;
                 throw new Error(data.error || 'Submission failed');
             }
             setStatus(msgText.success);
+            if (sentBanner) sentBanner.hidden = false;
             form.reset();
             generatedMessage = '';
             prepareConsultation(true);
+            scrollToTopSmooth();
         } catch (_) {
             setStatus(msgText.error);
         } finally {
