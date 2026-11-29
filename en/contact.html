@@ -304,8 +304,8 @@ body {
 }
 .dial-picker-wrap {
     position: relative;
-    flex: 0 0 124px;
-    width: 124px;
+    flex: 0 0 126px;
+    width: 126px;
 }
 .dial-picker-btn {
     width: 100%;
@@ -337,7 +337,7 @@ body {
 .dial-dropdown-list {
     left: 0;
     right: auto;
-    width: 240px;
+    width: 245px;
     max-height: 185px;
 }
 #consultationForm #telephone.phone-number-field {
@@ -432,11 +432,11 @@ body {
         grid-template-columns: 1fr;
     }
     .dial-picker-wrap {
-        flex: 0 0 112px;
-        width: 112px;
+        flex: 0 0 114px;
+        width: 114px;
     }
     .dial-dropdown-list {
-        width: 220px;
+        width: 225px;
     }
     #consultationForm .btn {
         width: auto;
@@ -463,7 +463,7 @@ body {
         <label for="countryInput">Country / Location <span class="optional-hint">(optional)</span></label>
         <span class="country-lookup-wrap" id="countryLookupWrap">
           <span id="countrySelectedFlag" class="country-selected-flag" aria-hidden="true"></span>
-          <input id="countryInput" class="country-search-field" name="country" type="text" autocomplete="off" maxlength="120" placeholder="Type country (e.g. Austria, Serbia)..." aria-autocomplete="list" aria-expanded="false">
+          <input id="countryInput" class="country-search-field" name="country" type="text" autocomplete="off" maxlength="120" placeholder="Type country (e.g. Germany, Serbia, USA)..." aria-autocomplete="list" aria-expanded="false">
           <ul id="countryDropdown" class="picker-dropdown-list country-dropdown-list" role="listbox"></ul>
         </span>
       </p>
@@ -498,35 +498,63 @@ body {
 <script>
 (function () {
     const COUNTRIES = [
-        { code: 'AT', name: 'Austria', dial: '+43' },
-        { code: 'DE', name: 'Germany', dial: '+49' },
-        { code: 'CH', name: 'Switzerland', dial: '+41' },
-        { code: 'RS', name: 'Serbia', dial: '+381' },
-        { code: 'HR', name: 'Croatia', dial: '+385' },
-        { code: 'BA', name: 'Bosnia and Herzegovina', dial: '+387' },
-        { code: 'ME', name: 'Montenegro', dial: '+382' },
-        { code: 'SI', name: 'Slovenia', dial: '+386' },
-        { code: 'MK', name: 'North Macedonia', dial: '+389' },
-        { code: 'IT', name: 'Italy', dial: '+39' },
-        { code: 'HU', name: 'Hungary', dial: '+36' },
-        { code: 'NL', name: 'Netherlands', dial: '+31' },
-        { code: 'BE', name: 'Belgium', dial: '+32' },
-        { code: 'FR', name: 'France', dial: '+33' },
-        { code: 'ES', name: 'Spain', dial: '+34' },
-        { code: 'SE', name: 'Sweden', dial: '+46' },
-        { code: 'NO', name: 'Norway', dial: '+47' },
-        { code: 'PL', name: 'Poland', dial: '+48' },
-        { code: 'CZ', name: 'Czechia', dial: '+420' },
-        { code: 'SK', name: 'Slovakia', dial: '+421' },
-        { code: 'RO', name: 'Romania', dial: '+40' },
-        { code: 'BG', name: 'Bulgaria', dial: '+359' },
-        { code: 'GR', name: 'Greece', dial: '+30' },
-        { code: 'TR', name: 'Turkey', dial: '+90' },
-        { code: 'GB', name: 'United Kingdom', dial: '+44' },
-        { code: 'US', name: 'United States', dial: '+1' },
-        { code: 'CA', name: 'Canada', dial: '+1' },
-        { code: 'AU', name: 'Australia', dial: '+61' }
+        { code: 'AT', name: 'Austria', dial: '+43', aliases: ['osterreich', 'oesterreich', 'austria', 'at'] },
+        { code: 'DE', name: 'Germany', dial: '+49', aliases: ['deutschland', 'germany', 'de'] },
+        { code: 'CH', name: 'Switzerland', dial: '+41', aliases: ['schweiz', 'suisse', 'svizzera', 'switzerland', 'ch'] },
+        { code: 'RS', name: 'Serbia', dial: '+381', aliases: ['srbija', 'serbia', 'rs', 'serbien'] },
+        { code: 'HR', name: 'Croatia', dial: '+385', aliases: ['hrvatska', 'croatia', 'hr', 'kroatien'] },
+        { code: 'BA', name: 'Bosnia and Herzegovina', dial: '+387', aliases: ['bosna', 'bosnien', 'bosnia', 'bih', 'ba'] },
+        { code: 'ME', name: 'Montenegro', dial: '+382', aliases: ['crna gora', 'montenegro', 'me'] },
+        { code: 'SI', name: 'Slovenia', dial: '+386', aliases: ['slovenija', 'slovenia', 'slowenien', 'si'] },
+        { code: 'MK', name: 'North Macedonia', dial: '+389', aliases: ['makedonija', 'macedonia', 'north macedonia', 'nordmazedonien', 'mk'] },
+        { code: 'AL', name: 'Albania', dial: '+355', aliases: ['shqiperi', 'albania', 'albanien', 'al'] },
+        { code: 'GB', name: 'United Kingdom', dial: '+44', aliases: ['uk', 'united kingdom', 'england', 'britain', 'grossbritannien', 'gb'] },
+        { code: 'US', name: 'United States', dial: '+1', aliases: ['usa', 'united states', 'america', 'us'] },
+        { code: 'CA', name: 'Canada', dial: '+1', aliases: ['canada', 'kanada', 'ca'] },
+        { code: 'BE', name: 'Belgium', dial: '+32', aliases: ['belgium', 'belgien', 'belgique', 'be'] },
+        { code: 'BG', name: 'Bulgaria', dial: '+359', aliases: ['bulgaria', 'bulgarien', 'bg'] },
+        { code: 'CY', name: 'Cyprus', dial: '+357', aliases: ['cyprus', 'zypern', 'cy'] },
+        { code: 'CZ', name: 'Czechia', dial: '+420', aliases: ['czech', 'czechia', 'tschechien', 'cz'] },
+        { code: 'DK', name: 'Denmark', dial: '+45', aliases: ['denmark', 'danemark', 'daenemark', 'dk'] },
+        { code: 'EE', name: 'Estonia', dial: '+372', aliases: ['estonia', 'estland', 'ee'] },
+        { code: 'FI', name: 'Finland', dial: '+358', aliases: ['finland', 'finnland', 'fi'] },
+        { code: 'FR', name: 'France', dial: '+33', aliases: ['france', 'frankreich', 'fr'] },
+        { code: 'GR', name: 'Greece', dial: '+30', aliases: ['greece', 'griechenland', 'gr'] },
+        { code: 'HU', name: 'Hungary', dial: '+36', aliases: ['hungary', 'ungarn', 'hu'] },
+        { code: 'IE', name: 'Ireland', dial: '+353', aliases: ['ireland', 'irland', 'ie'] },
+        { code: 'IT', name: 'Italy', dial: '+39', aliases: ['italy', 'italien', 'italia', 'it'] },
+        { code: 'LV', name: 'Latvia', dial: '+371', aliases: ['latvia', 'lettland', 'lv'] },
+        { code: 'LT', name: 'Lithuania', dial: '+370', aliases: ['lithuania', 'litauen', 'lt'] },
+        { code: 'LU', name: 'Luxembourg', dial: '+352', aliases: ['luxembourg', 'luxemburg', 'lu'] },
+        { code: 'MT', name: 'Malta', dial: '+356', aliases: ['malta', 'mt'] },
+        { code: 'NL', name: 'Netherlands', dial: '+31', aliases: ['netherlands', 'holland', 'niederlande', 'nl'] },
+        { code: 'PL', name: 'Poland', dial: '+48', aliases: ['poland', 'polen', 'pl'] },
+        { code: 'PT', name: 'Portugal', dial: '+351', aliases: ['portugal', 'pt'] },
+        { code: 'RO', name: 'Romania', dial: '+40', aliases: ['romania', 'rumanien', 'rumaenien', 'ro'] },
+        { code: 'SK', name: 'Slovakia', dial: '+421', aliases: ['slovakia', 'slowakei', 'sk'] },
+        { code: 'ES', name: 'Spain', dial: '+34', aliases: ['spain', 'spanien', 'espana', 'es'] },
+        { code: 'SE', name: 'Sweden', dial: '+46', aliases: ['sweden', 'schweden', 'se'] },
+        { code: 'NO', name: 'Norway', dial: '+47', aliases: ['norway', 'norwegen', 'no'] },
+        { code: 'TR', name: 'Turkey', dial: '+90', aliases: ['turkey', 'turkei', 'tuerkei', 'turkiye', 'tr'] },
+        { code: 'AU', name: 'Australia', dial: '+61', aliases: ['australia', 'australien', 'au'] }
     ];
+
+    const DIAL_CODES = COUNTRIES.filter((item, index, arr) => {
+        const key = `${item.code}-${item.dial}`;
+        return arr.findIndex((other) => `${other.code}-${other.dial}` === key) === index;
+    });
+
+    function normalizeText(str = '') {
+        return String(str)
+            .toLowerCase()
+            .replace(/ä/g, 'ae')
+            .replace(/ö/g, 'oe')
+            .replace(/ü/g, 'ue')
+            .replace(/ß/g, 'ss')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .trim();
+    }
 
     function getFlagSvg(code) {
         const flags = {
@@ -539,24 +567,35 @@ body {
             ME: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#c40308"/><rect x=".12" y=".12" width="2.76" height="1.76" fill="none" stroke="#d4af37" stroke-width=".14"/><circle cx="1.5" cy="1" r=".35" fill="#d4af37"/></svg>',
             SI: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ed1c24"/><rect width="3" height="1.33" fill="#005ce6"/><rect width="3" height=".67" fill="#fff"/></svg>',
             MK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d20000"/><circle cx="1.5" cy="1" r=".32" fill="#ffe600"/><path d="M0 0L3 2M3 0L0 2M1.5 0v2M0 1h3" stroke="#ffe600" stroke-width=".16"/></svg>',
-            IT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
-            HU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#477050"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ce2939"/></svg>',
-            NL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#21468b"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ae1c28"/></svg>',
-            BE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#fdda24"/><rect x="2" width="1" height="2" fill="#ef3340"/></svg>',
-            FR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>',
-            ES: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg>',
-            SE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#006aa7"/><rect x=".9" width=".35" height="2" fill="#fecc02"/><rect y=".82" width="3" height=".35" fill="#fecc02"/></svg>',
-            NO: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ba0c2f"/><rect x=".85" width=".45" height="2" fill="#fff"/><rect y=".78" width="3" height=".45" fill="#fff"/><rect x=".97" width=".22" height="2" fill="#00205b"/><rect y=".89" width="3" height=".22" fill="#00205b"/></svg>',
-            PL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#dc143c"/><rect width="3" height="1" fill="#fff"/></svg>',
-            CZ: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d7141a"/><rect width="3" height="1" fill="#fff"/><polygon points="0,0 1.5,1 0,2" fill="#11457e"/></svg>',
-            SK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ee1c25"/><rect width="3" height="1.33" fill="#0b4ea2"/><rect width="3" height=".67" fill="#fff"/></svg>',
-            RO: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002b7f"/><rect x="1" width="1" height="2" fill="#fcd116"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
-            BG: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d62612"/><rect width="3" height="1.33" fill="#00966e"/><rect width="3" height=".67" fill="#fff"/></svg>',
-            GR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#0d5eaf"/><path d="M0 .33h3M0 1h3M0 1.67h3" stroke="#fff" stroke-width=".22"/><rect width="1.1" height="1.1" fill="#0d5eaf"/><path d="M.55 0v1.1M0 .55h1.1" stroke="#fff" stroke-width=".22"/></svg>',
-            TR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e30a17"/><circle cx="1.15" cy="1" r=".42" fill="#fff"/><circle cx="1.27" cy="1" r=".34" fill="#e30a17"/></svg>',
+            AL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e41e20"/><circle cx="1.5" cy="1" r=".32" fill="#111"/></svg>',
             GB: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#012169"/><path d="M0 0L3 2M3 0L0 2" stroke="#fff" stroke-width=".35"/><path d="M1.5 0v2M0 1h3" stroke="#fff" stroke-width=".55"/><path d="M1.5 0v2M0 1h3" stroke="#c8102e" stroke-width=".32"/></svg>',
             US: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#b22234"/><path d="M0 .28h3M0 .84h3M0 1.4h3M0 1.9h3" stroke="#fff" stroke-width=".16"/><rect width="1.35" height="1.08" fill="#3c3b6e"/></svg>',
             CA: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ff0000"/><rect x=".75" width="1.5" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".32" fill="#ff0000"/></svg>',
+            BE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#fdda24"/><rect x="2" width="1" height="2" fill="#ef3340"/></svg>',
+            BG: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d62612"/><rect width="3" height="1.33" fill="#00966e"/><rect width="3" height=".67" fill="#fff"/></svg>',
+            CY: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><ellipse cx="1.5" cy="1.05" rx=".7" ry=".42" fill="#d47600"/></svg>',
+            CZ: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d7141a"/><rect width="3" height="1" fill="#fff"/><polygon points="0,0 1.5,1 0,2" fill="#11457e"/></svg>',
+            DK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#c8102e"/><rect x=".85" width=".3" height="2" fill="#fff"/><rect y=".85" width="3" height=".3" fill="#fff"/></svg>',
+            EE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1.33" fill="#000"/><rect width="3" height=".67" fill="#0072ce"/></svg>',
+            FI: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect x=".8" width=".4" height="2" fill="#003580"/><rect y=".8" width="3" height=".4" fill="#003580"/></svg>',
+            FR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>',
+            GR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#0d5eaf"/><path d="M0 .33h3M0 1h3M0 1.67h3" stroke="#fff" stroke-width=".22"/><rect width="1.1" height="1.1" fill="#0d5eaf"/><path d="M.55 0v1.1M0 .55h1.1" stroke="#fff" stroke-width=".22"/></svg>',
+            HU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#477050"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ce2939"/></svg>',
+            IE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#169b62"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ff883e"/></svg>',
+            IT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+            LV: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#9e3039"/><rect y=".75" width="3" height=".5" fill="#fff"/></svg>',
+            LT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#c1272d"/><rect width="3" height="1.33" fill="#006a44"/><rect width="3" height=".67" fill="#fdb913"/></svg>',
+            LU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#00a1de"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ed2939"/></svg>',
+            MT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1.5" height="2" fill="#fff"/><rect x="1.5" width="1.5" height="2" fill="#cf142b"/></svg>',
+            NL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#21468b"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ae1c28"/></svg>',
+            PL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#dc143c"/><rect width="3" height="1" fill="#fff"/></svg>',
+            PT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#da291c"/><rect width="1.15" height="2" fill="#006600"/></svg>',
+            RO: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002b7f"/><rect x="1" width="1" height="2" fill="#fcd116"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
+            SK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ee1c25"/><rect width="3" height="1.33" fill="#0b4ea2"/><rect width="3" height=".67" fill="#fff"/></svg>',
+            ES: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg>',
+            SE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#006aa7"/><rect x=".9" width=".35" height="2" fill="#fecc02"/><rect y=".82" width="3" height=".35" fill="#fecc02"/></svg>',
+            NO: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ba0c2f"/><rect x=".85" width=".45" height="2" fill="#fff"/><rect y=".78" width="3" height=".45" fill="#fff"/><rect x=".97" width=".22" height="2" fill="#00205b"/><rect y=".89" width="3" height=".22" fill="#00205b"/></svg>',
+            TR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e30a17"/><circle cx="1.15" cy="1" r=".42" fill="#fff"/><circle cx="1.27" cy="1" r=".34" fill="#e30a17"/></svg>',
             AU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#00008b"/><rect width="1.35" height="1" fill="#012169"/><path d="M.67 0v1M0 .5h1.35" stroke="#fff" stroke-width=".24"/><path d="M.67 0v1M0 .5h1.35" stroke="#c8102e" stroke-width=".14"/><circle cx="2.2" cy=".6" r=".12" fill="#fff"/><circle cx="2.2" cy="1.45" r=".14" fill="#fff"/></svg>'
         };
         return flags[code] || '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#334155"/></svg>';
@@ -612,6 +651,15 @@ body {
         let activeCountryIndex = -1;
         let currentCountryMatches = COUNTRIES.slice();
 
+        function findCountryByQuery(rawQuery) {
+            const q = normalizeText(rawQuery);
+            if (!q) return null;
+            return COUNTRIES.find((c) => {
+                if (normalizeText(c.name) === q || normalizeText(c.code) === q) return true;
+                return Array.isArray(c.aliases) && c.aliases.some((a) => normalizeText(a) === q);
+            }) || null;
+        }
+
         function setDialSelection(item) {
             if (!item) {
                 dialHidden.value = '';
@@ -658,9 +706,15 @@ body {
         }
 
         function renderCountryOptions(queryText) {
-            const q = (queryText || '').trim().toLowerCase();
+            const q = normalizeText(queryText);
             currentCountryMatches = q
-                ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.dial.includes(q) || c.code.toLowerCase() === q)
+                ? COUNTRIES.filter((c) => {
+                    const nameMatch = normalizeText(c.name).includes(q);
+                    const codeMatch = normalizeText(c.code).includes(q);
+                    const dialMatch = normalizeText(c.dial).includes(q);
+                    const aliasMatch = Array.isArray(c.aliases) && c.aliases.some((a) => normalizeText(a).includes(q));
+                    return nameMatch || codeMatch || dialMatch || aliasMatch;
+                })
                 : COUNTRIES.slice();
 
             countryDropdown.innerHTML = '';
@@ -702,7 +756,7 @@ body {
             });
             dialDropdown.appendChild(clearLi);
 
-            COUNTRIES.forEach((item) => {
+            DIAL_CODES.forEach((item) => {
                 const li = document.createElement('li');
                 li.className = 'picker-dropdown-item';
                 li.setAttribute('role', 'option');
@@ -739,10 +793,11 @@ body {
         });
 
         countryInput.addEventListener('input', function () {
-            const val = countryInput.value.trim().toLowerCase();
-            const exact = COUNTRIES.find((c) => c.name.toLowerCase() === val);
-            setCountryFlag(exact || null);
-            if (exact) setDialSelection(exact);
+            const exact = findCountryByQuery(countryInput.value);
+            setCountryFlag(exact);
+            if (exact) {
+                setDialSelection(exact);
+            }
             renderCountryOptions(countryInput.value);
         });
 
