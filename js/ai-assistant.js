@@ -351,13 +351,12 @@
     const speechOutputSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     const speechLocales = { de: 'de-DE', en: 'en-US', sr: 'sr-RS' };
     const spokenBrandNames = { de: 'Vezaion-Jen sechs', en: 'Vezaion-Jen six', sr: 'Vezaion-Genn šest' };
-    const normalizeRecognizedProductName = (value) => value
-        .replace(/\b(?:vezaion|vezion|vision|vesaion)[\s-]*(?:gen|generation)[\s.,-]*(?:v[\s.-]*i|6|six|sixth|sechs(?:e|en)?|šest\w*)\b/gi, 'VezaionGen VI')
-        .replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација)[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
-        .replace(/\b(?:vezaion|vezajon|wezaion|vezion|vision|visual|vesaion)\s*(?:gen|genn|jen|dschenn|džen|dzen|generation)?\s*(?:v[\s.-]*i|6|six(?:th)?|sechs(?:e|en)?|šest\w*|sest\w*|shest\w*|seis)\b/gi, 'VezaionGen VI')
-        .replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација|џен)?[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
+    const normalizeRecognizedProductName = (value) => {
+        let normalized = value.replace(/\b(?:vezaion|vezajon|wezaion|vezion|vision|visual|vesaion)\s*(?:gen|genn|jen|dschenn|džen|dzen|generation)?\s*(?:v[\s.-]*i|6|six(?:th)?|sechs(?:e|en)?|šest\w*|sest\w*|shest\w*|seis)\b/gi, 'VezaionGen VI');
+        normalized = normalized.replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација|џен)?[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
+        return normalized;
+    };
     const prepareSpeechText = (value) => value.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6|six(?:th)?|sechs(?:e|en)?|šest(?:a|e|i|u)?)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
-    let recognition = null;
     let recognition = null;
     let isRecording = false;
     let recognitionRestartTimer = null;
@@ -401,15 +400,6 @@
         window.speechSynthesis.speak(utterance);
     };
 
-    const setMicListening = (listening) => {
-        micBtn.classList.toggle('is-listening', listening);
-        micBtn.setAttribute('aria-pressed', String(listening));
-        micBtn.setAttribute('aria-label', listening ? text.stopListening : text.mic);
-        micBtn.title = listening ? text.stopListening : text.mic;
-    };
-
-    const showMicStatus = (message) => {
-        input.placeholder = message;
     const setMicListening = (listening) => {
         micBtn.classList.toggle('is-listening', listening);
         micBtn.setAttribute('aria-pressed', String(listening));
@@ -510,60 +500,6 @@
         }
         isRecording = true;
         window.clearTimeout(voiceStatusTimer);
-        voiceStatusTimer = window.setTimeout(() => {
-            input.placeholder = text.placeholder;
-            voiceStatusTimer = null;
-        }, 3500);
-    };
-
-    const stopRecognition = () => {
-        if (!recognition) return;
-        const activeRecognition = recognition;
-        recognition = null;
-        setMicListening(false);
-        try { activeRecognition.stop(); } catch (error) { /* Recognition may already have stopped. */ }
-    };
-
-    micBtn.addEventListener('click', () => {
-        if (!SpeechRecognitionAPI || sendBtn.disabled) return;
-        if (recognition) {
-            stopRecognition();
-            return;
-        }
-        const activeRecognition = new SpeechRecognitionAPI();
-        activeRecognition.lang = speechLocales[language] || 'en-US';
-        activeRecognition.interimResults = true;
-        activeRecognition.continuous = false;
-        recognition = activeRecognition;
-        setMicListening(true);
-        input.placeholder = text.listening;
-
-        activeRecognition.onresult = (event) => {
-            let finalTranscript = '';
-            for (let i = event.resultIndex; i < event.results.length; i += 1) {
-                if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript;
-            }
-            if (finalTranscript.trim()) {
-                input.value = [input.value.trim(), normalizeRecognizedProductName(finalTranscript.trim())].filter(Boolean).join(' ');
-                input.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-        };
-        activeRecognition.onerror = () => showMicStatus(text.micError);
-        activeRecognition.onend = () => {
-            if (recognition === activeRecognition) recognition = null;
-            setMicListening(false);
-            if (!voiceStatusTimer) input.placeholder = text.placeholder;
-        };
-        try {
-            activeRecognition.start();
-        } catch (error) {
-            recognition = null;
-            setMicListening(false);
-            showMicStatus(text.micError);
-        }
-    });
-
-
         voiceStatusTimer = null;
         setMicListening(true);
         input.placeholder = text.listening;
@@ -652,6 +588,8 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
+
 
 
 
