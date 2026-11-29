@@ -182,12 +182,11 @@ body {
     overflow: visible !important;
 }
 
-/* Country Typeahead + Compact Scrollable Dropdown */
+/* Country Typeahead Input + Flag */
 .country-lookup-wrap {
     position: relative;
     display: block;
     width: 100%;
-    z-index: 60;
 }
 .country-selected-flag {
     position: absolute;
@@ -202,6 +201,7 @@ body {
     pointer-events: none;
     border-radius: 2px;
     overflow: hidden;
+    z-index: 2;
 }
 #consultationForm #countryInput.country-search-field {
     width: 100% !important;
@@ -213,13 +213,13 @@ body {
     box-sizing: border-box;
 }
 
+/* Viewport-Anchored Compact Scrollable Dropdowns */
 .picker-dropdown-list {
     display: none;
-    position: absolute;
-    top: calc(100% + 4px);
-    left: 0;
-    z-index: 9999;
+    position: fixed;
+    z-index: 2147483000;
     max-height: 185px;
+    max-width: min(340px, calc(100vw - 24px));
     overflow-y: auto;
     overscroll-behavior: contain;
     margin: 0;
@@ -229,12 +229,9 @@ body {
     border: 1px solid rgba(56, 189, 248, 0.55);
     background: #0f172a;
     color: #f8fafc;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
     text-align: left;
-}
-.country-dropdown-list {
-    right: 0;
-    width: auto;
+    box-sizing: border-box;
 }
 .picker-dropdown-list.is-open {
     display: block !important;
@@ -292,7 +289,7 @@ body {
     box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35);
 }
 
-/* Single-Row Phone + Editable Dial Code (Flexbox so CSS never wraps) */
+/* Single-Row Phone + Editable Dial Code */
 #consultationForm .phone-row-group {
     display: flex !important;
     flex-direction: row !important;
@@ -303,7 +300,6 @@ body {
     max-width: 100% !important;
     margin: 0 !important;
     position: relative;
-    z-index: 50;
 }
 .dial-picker-wrap {
     position: relative;
@@ -324,6 +320,7 @@ body {
     pointer-events: none;
     border-radius: 2px;
     overflow: hidden;
+    z-index: 2;
 }
 #consultationForm #dialCodeInput.dial-code-field {
     width: 100% !important;
@@ -335,12 +332,6 @@ body {
     text-align: left !important;
     font-variant-numeric: tabular-nums;
     box-sizing: border-box;
-}
-.dial-dropdown-list {
-    left: 0;
-    right: auto;
-    width: 250px;
-    max-height: 185px;
 }
 #consultationForm #telephone.phone-number-field {
     flex: 1 1 auto !important;
@@ -437,9 +428,6 @@ body {
         flex: 0 0 128px;
         width: 128px;
     }
-    .dial-dropdown-list {
-        width: 225px;
-    }
     #consultationForm .btn {
         width: auto;
         max-width: 100%;
@@ -466,7 +454,7 @@ body {
         <span class="country-lookup-wrap" id="countryLookupWrap">
           <span id="countrySelectedFlag" class="country-selected-flag" aria-hidden="true"></span>
           <input id="countryInput" class="country-search-field" name="country" type="text" autocomplete="off" maxlength="120" placeholder="Type country (e.g. Germany, Serbia, USA)..." aria-autocomplete="list" aria-expanded="false">
-          <ul id="countryDropdown" class="picker-dropdown-list country-dropdown-list" role="listbox"></ul>
+          <ul id="countryDropdown" class="picker-dropdown-list" role="listbox"></ul>
         </span>
       </p>
       <p style="grid-column: 1 / -1;">
@@ -475,7 +463,7 @@ body {
           <span class="dial-picker-wrap" id="dialPickerWrap">
             <span id="dialSelectedFlag" class="dial-selected-flag" aria-hidden="true"></span>
             <input id="dialCodeInput" class="dial-code-field" name="dialCode" type="text" autocomplete="off" maxlength="16" placeholder="Code (+...)" aria-label="Country calling code" aria-autocomplete="list" aria-expanded="false">
-            <ul id="dialDropdown" class="picker-dropdown-list dial-dropdown-list" role="listbox"></ul>
+            <ul id="dialDropdown" class="picker-dropdown-list" role="listbox"></ul>
           </span>
           <input id="telephone" class="phone-number-field" name="telephone" type="tel" autocomplete="tel" maxlength="200" placeholder="Phone number">
         </span>
@@ -651,6 +639,34 @@ body {
         let activeDialIndex = -1;
         let currentDialMatches = DIAL_CODES.slice();
 
+        function positionDropdown(anchorEl, listEl, preferredWidth, alignRightEdge) {
+            const rect = anchorEl.getBoundingClientRect();
+            const viewportW = window.innerWidth || document.documentElement.clientWidth || 1024;
+            const viewportH = window.innerHeight || document.documentElement.clientHeight || 768;
+            const margin = 12;
+            const maxAllowedW = Math.max(180, viewportW - margin * 2);
+            const width = Math.min(preferredWidth || rect.width, maxAllowedW);
+
+            let left = alignRightEdge ? (rect.right - width) : rect.left;
+            if (left + width > viewportW - margin) {
+                left = viewportW - margin - width;
+            }
+            if (left < margin) {
+                left = margin;
+            }
+
+            const estHeight = 185;
+            const spaceBelow = viewportH - rect.bottom - margin;
+            let top = rect.bottom + 4;
+            if (spaceBelow < estHeight && rect.top - margin > estHeight) {
+                top = Math.max(margin, rect.top - estHeight - 4);
+            }
+
+            listEl.style.left = `${Math.round(left)}px`;
+            listEl.style.top = `${Math.round(top)}px`;
+            listEl.style.width = `${Math.round(width)}px`;
+        }
+
         function findCountryByQuery(rawQuery) {
             const q = normalizeText(rawQuery);
             if (!q) return null;
@@ -677,11 +693,10 @@ body {
             dialFlagEl.innerHTML = item ? getFlagSvg(item.code) : '';
         }
 
-        function openCountryList() {
+        function closeDialList() {
             dialDropdown.classList.remove('is-open');
             dialInput.setAttribute('aria-expanded', 'false');
-            countryDropdown.classList.add('is-open');
-            countryInput.setAttribute('aria-expanded', 'true');
+            activeDialIndex = -1;
         }
 
         function closeCountryList() {
@@ -690,16 +705,18 @@ body {
             activeCountryIndex = -1;
         }
 
-        function openDialList() {
-            closeCountryList();
-            dialDropdown.classList.add('is-open');
-            dialInput.setAttribute('aria-expanded', 'true');
+        function openCountryList() {
+            closeDialList();
+            positionDropdown(countryInput, countryDropdown, Math.min(countryInput.getBoundingClientRect().width || 320, 340), false);
+            countryDropdown.classList.add('is-open');
+            countryInput.setAttribute('aria-expanded', 'true');
         }
 
-        function closeDialList() {
-            dialDropdown.classList.remove('is-open');
-            dialInput.setAttribute('aria-expanded', 'false');
-            activeDialIndex = -1;
+        function openDialList() {
+            closeCountryList();
+            positionDropdown(dialInput, dialDropdown, 250, false);
+            dialDropdown.classList.add('is-open');
+            dialInput.setAttribute('aria-expanded', 'true');
         }
 
         function chooseCountry(item) {
@@ -880,13 +897,25 @@ body {
         });
 
         document.addEventListener('click', function (e) {
-            if (countryWrap && !countryWrap.contains(e.target)) {
-                closeCountryList();
-            }
-            if (dialWrap && !dialWrap.contains(e.target)) {
-                closeDialList();
-            }
+            const inCountry = (countryWrap && countryWrap.contains(e.target)) || countryDropdown.contains(e.target);
+            const inDial = (dialWrap && dialWrap.contains(e.target)) || dialDropdown.contains(e.target);
+            if (!inCountry) closeCountryList();
+            if (!inDial) closeDialList();
         });
+
+        window.addEventListener('resize', function () {
+            if (countryDropdown.classList.contains('is-open')) {
+                positionDropdown(countryInput, countryDropdown, Math.min(countryInput.getBoundingClientRect().width || 320, 340), false);
+            }
+            if (dialDropdown.classList.contains('is-open')) {
+                positionDropdown(dialInput, dialDropdown, 250, false);
+            }
+        }, { passive: true });
+
+        window.addEventListener('scroll', function () {
+            if (countryDropdown.classList.contains('is-open')) closeCountryList();
+            if (dialDropdown.classList.contains('is-open')) closeDialList();
+        }, { passive: true });
     }
 
     function initSentFeedback() {
