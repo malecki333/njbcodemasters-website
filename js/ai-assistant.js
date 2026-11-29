@@ -72,6 +72,57 @@
 
     const style = document.createElement('style');
     style.textContent = `
+                #ai-chat-window#ai-chat-window {
+            background-color: #1f2937 !important;
+            color: #f8fafc !important;
+            border: 1px solid #374151 !important;
+            color-scheme: dark;
+        }
+        #ai-chat-window#ai-chat-window .ai-assistant-header,
+        #ai-chat-window#ai-chat-window .ai-assistant-content {
+            background-color: #1f2937 !important;
+            color: #f8fafc !important;
+            border-color: #374151 !important;
+        }
+        #ai-chat-window#ai-chat-window #ai-assistant-title,
+        #ai-chat-window#ai-chat-window #ai-close-btn,
+        #ai-chat-window#ai-chat-window .ai-msg,
+        #ai-chat-window#ai-chat-window .ai-chip,
+        #ai-chat-window#ai-chat-window .ai-icon-btn,
+        #ai-chat-window#ai-chat-window .ai-send-btn,
+        #ai-chat-window#ai-chat-window .ai-speak-btn {
+            color: #f8fafc !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-msg--bot {
+            background-color: rgba(0, 212, 255, 0.1) !important;
+            border-left-color: #00d4ff !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-msg--user {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-chip {
+            background-color: transparent !important;
+            border-color: rgba(0, 212, 255, 0.45) !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-chip:hover {
+            background-color: rgba(0, 212, 255, 0.15) !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-input {
+            background-color: #111827 !important;
+            color: #f8fafc !important;
+            border-color: rgba(0, 212, 255, 0.45) !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-input::placeholder {
+            color: rgba(226, 232, 240, 0.58) !important;
+        }
+        #ai-chat-window#ai-chat-window #ai-close-btn {
+            background-color: transparent !important;
+            border-color: #374151 !important;
+        }
+        #ai-chat-window#ai-chat-window .ai-icon-btn {
+            background-color: rgba(0, 212, 255, 0.08) !important;
+            border-color: rgba(0, 212, 255, 0.48) !important;
+        }
         @keyframes aiOrbitSpin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
