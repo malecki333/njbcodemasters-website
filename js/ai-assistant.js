@@ -437,19 +437,8 @@
             activeRecognition = new SpeechRecognitionAPI();
             activeRecognition.lang = speechLocales[language] || 'en-US';
             activeRecognition.interimResults = true;
-            activeRecognition.continuous = true;
+            activeRecognition.continuous = false;
             activeRecognition.maxAlternatives = 5;
-
-            // Contextual phrase bias is optional and only used by browsers that implement it.
-            if ('phrases' in activeRecognition && typeof window.SpeechRecognitionPhrase === 'function') {
-                activeRecognition.phrases = [
-                    new window.SpeechRecognitionPhrase('VezaionGen VI', 10),
-                    new window.SpeechRecognitionPhrase('VezaionGen 6', 10),
-                    new window.SpeechRecognitionPhrase('Vezaion Gen six', 8),
-                    new window.SpeechRecognitionPhrase('Vezaion Gen sechs', 8),
-                    new window.SpeechRecognitionPhrase('Vezaion Gen šest', 8)
-                ];
-            }
 
             recognition = activeRecognition;
             activeRecognition.onresult = (event) => {
@@ -466,6 +455,11 @@
             };
             activeRecognition.onerror = (event) => {
                 if (event.error === 'no-speech' || event.error === 'aborted') return;
+                if (event.error === 'language-not-supported') {
+                    isRecording = false;
+                    showMicStatus(text.micUnsupported);
+                    return;
+                }
                 if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture' || event.error === 'network') {
                     isRecording = false;
                     showMicStatus(text.micError);
@@ -588,6 +582,7 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
 
 
 
