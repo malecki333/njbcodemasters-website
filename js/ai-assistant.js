@@ -354,8 +354,13 @@
     const normalizeRecognizedProductName = (value) => value
         .replace(/\b(?:vezaion|vezion|vision|vesaion)[\s-]*(?:gen|generation)[\s.,-]*(?:v[\s.-]*i|6|six|sixth|sechs(?:e|en)?|šest\w*)\b/gi, 'VezaionGen VI')
         .replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација)[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
+        .replace(/\b(?:vezaion|vezajon|wezaion|vezion|vision|visual|vesaion)\s*(?:gen|genn|jen|dschenn|džen|dzen|generation)?\s*(?:v[\s.-]*i|6|six(?:th)?|sechs(?:e|en)?|šest\w*|sest\w*|shest\w*|seis)\b/gi, 'VezaionGen VI')
+        .replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација|џен)?[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
     const prepareSpeechText = (value) => value.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6|six(?:th)?|sechs(?:e|en)?|šest(?:a|e|i|u)?)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
     let recognition = null;
+    let recognition = null;
+    let isRecording = false;
+    let recognitionRestartTimer = null;
     let activeSpeechButton = null;
     let voiceStatusTimer = null;
 
@@ -405,6 +410,105 @@
 
     const showMicStatus = (message) => {
         input.placeholder = message;
+    const setMicListening = (listening) => {
+        micBtn.classList.toggle('is-listening', listening);
+        micBtn.setAttribute('aria-pressed', String(listening));
+        micBtn.setAttribute('aria-label', listening ? text.stopListening : text.mic);
+        micBtn.title = listening ? text.stopListening : text.mic;
+    };
+
+    const showMicStatus = (message) => {
+        input.placeholder = message;
+        window.clearTimeout(voiceStatusTimer);
+        voiceStatusTimer = window.setTimeout(() => {
+            input.placeholder = text.placeholder;
+            voiceStatusTimer = null;
+        }, 3500);
+    };
+
+    const stopRecognition = () => {
+        isRecording = false;
+        window.clearTimeout(recognitionRestartTimer);
+        recognitionRestartTimer = null;
+        const activeRecognition = recognition;
+        recognition = null;
+        setMicListening(false);
+        if (activeRecognition) {
+            try { activeRecognition.stop(); } catch (error) { /* Recognition may already have stopped. */ }
+        }
+        if (!voiceStatusTimer) input.placeholder = text.placeholder;
+    };
+
+    const startRecognitionSession = () => {
+        if (!isRecording || panel.hidden || sendBtn.disabled) return;
+        let activeRecognition;
+        try {
+            activeRecognition = new SpeechRecognitionAPI();
+            activeRecognition.lang = speechLocales[language] || 'en-US';
+            activeRecognition.interimResults = true;
+            activeRecognition.continuous = true;
+            activeRecognition.maxAlternatives = 5;
+
+            // Contextual phrase bias is optional and only used by browsers that implement it.
+            if ('phrases' in activeRecognition && typeof window.SpeechRecognitionPhrase === 'function') {
+                activeRecognition.phrases = [
+                    new window.SpeechRecognitionPhrase('VezaionGen VI', 10),
+                    new window.SpeechRecognitionPhrase('VezaionGen 6', 10),
+                    new window.SpeechRecognitionPhrase('Vezaion Gen six', 8),
+                    new window.SpeechRecognitionPhrase('Vezaion Gen sechs', 8),
+                    new window.SpeechRecognitionPhrase('Vezaion Gen šest', 8)
+                ];
+            }
+
+            recognition = activeRecognition;
+            activeRecognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                    const result = event.results[i];
+                    if (!result.isFinal) continue;
+                    const alternatives = Array.from(result).map((alternative) => alternative.transcript.trim());
+                    const normalizedAlternatives = alternatives.map(normalizeRecognizedProductName);
+                    const productMatch = normalizedAlternatives.find((candidate) => candidate.includes('VezaionGen VI'));
+                    finalTranscript += (productMatch || normalizedAlternatives[0] || '') + ' ';
+                }
+                if (finalTranscript.trim()) {
+                    input.value = [input.value.trim(), finalTranscript.trim()].filter(Boolean).join(' ');
+                    input.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            };
+            activeRecognition.onerror = (event) => {
+                if (event.error === 'no-speech' || event.error === 'aborted') return;
+                if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture' || event.error === 'network') {
+                    isRecording = false;
+                    showMicStatus(text.micError);
+                }
+            };
+            activeRecognition.onend = () => {
+                if (recognition === activeRecognition) recognition = null;
+                if (isRecording && !panel.hidden && !sendBtn.disabled) {
+                    window.clearTimeout(recognitionRestartTimer);
+                    recognitionRestartTimer = window.setTimeout(startRecognitionSession, 250);
+                } else {
+                    setMicListening(false);
+                    if (!voiceStatusTimer) input.placeholder = text.placeholder;
+                }
+            };
+            activeRecognition.start();
+        } catch (error) {
+            if (recognition === activeRecognition) recognition = null;
+            isRecording = false;
+            setMicListening(false);
+            showMicStatus(text.micError);
+        }
+    };
+
+    micBtn.addEventListener('click', () => {
+        if (!SpeechRecognitionAPI || sendBtn.disabled) return;
+        if (isRecording) {
+            stopRecognition();
+            return;
+        }
+        isRecording = true;
         window.clearTimeout(voiceStatusTimer);
         voiceStatusTimer = window.setTimeout(() => {
             input.placeholder = text.placeholder;
@@ -460,6 +564,11 @@
     });
 
 
+        voiceStatusTimer = null;
+        setMicListening(true);
+        input.placeholder = text.listening;
+        startRecognitionSession();
+    });
     const sendMessage = async (rawMessage) => {
         const question = rawMessage.trim();
         if (!question || sendBtn.disabled) return;
@@ -543,6 +652,8 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
+
 
 
 
