@@ -227,18 +227,24 @@
                 font-size: 0.88rem;
             }
             .ai-quick-prompts {
-                flex-wrap: nowrap;
-                overflow-x: auto;
-                padding-bottom: 4px;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 6px;
+                overflow: visible;
+                padding-bottom: 0;
                 margin-bottom: 8px;
-                scrollbar-width: none;
             }
-            .ai-quick-prompts::-webkit-scrollbar { display: none; }
             .ai-chip {
-                white-space: nowrap;
-                flex-shrink: 0;
-                font-size: 0.72rem;
-                padding: 4px 9px;
+                display: block;
+                box-sizing: border-box;
+                width: 100%;
+                min-width: 0;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                text-align: left;
+                line-height: 1.3;
+                font-size: 0.8rem;
+                padding: 8px 10px;
             }
         }
         @media (prefers-reduced-motion: reduce) {
