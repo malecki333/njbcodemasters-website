@@ -297,7 +297,7 @@ body {
 /* Aligned Single-Row Phone + Editable Dial Code */
 #consultationForm .phone-row-group {
     display: grid !important;
-    grid-template-columns: 150px minmax(0, 1fr) !important;
+    grid-template-columns: minmax(6.5rem, min(9.375rem, 38%)) minmax(0, 1fr) !important;
     align-items: center !important;
     gap: 0.55rem;
     width: 100% !important;
@@ -435,7 +435,7 @@ body {
         grid-template-columns: 1fr;
     }
     #consultationForm .phone-row-group {
-        grid-template-columns: 132px minmax(0, 1fr) !important;
+        grid-template-columns: minmax(6.25rem, 36%) minmax(0, 1fr) !important;
     }
     .dial-dropdown-list {
         width: 225px;
@@ -646,6 +646,26 @@ body {
 
         if (!countryInput || !countryDropdown || !dialInput || !dialDropdown) return;
 
+        // Keep the menus in the top layer so page sections, transforms and overflow
+        // cannot change their containing block or clip them.
+        document.body.append(countryDropdown, dialDropdown);
+        function placeDropdown(dropdown, input, matchInputWidth) {
+            const rect = input.getBoundingClientRect();
+            const width = matchInputWidth ? rect.width : Math.min(250, window.innerWidth - 32);
+            const left = Math.max(16, Math.min(rect.left, window.innerWidth - width - 16));
+            dropdown.style.position = 'fixed';
+            dropdown.style.left = `${left}px`;
+            dropdown.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 190)}px`;
+            dropdown.style.width = `${width}px`;
+            dropdown.style.right = 'auto';
+        }
+        function repositionOpenDropdowns() {
+            if (countryDropdown.classList.contains('is-open')) placeDropdown(countryDropdown, countryInput, true);
+            if (dialDropdown.classList.contains('is-open')) placeDropdown(dialDropdown, dialInput, false);
+        }
+        window.addEventListener('scroll', repositionOpenDropdowns, true);
+        window.addEventListener('resize', repositionOpenDropdowns);
+
         let activeCountryIndex = -1;
         let currentCountryMatches = COUNTRIES.slice();
         let activeDialIndex = -1;
@@ -691,12 +711,14 @@ body {
 
         function openCountryList() {
             closeDialList();
+            placeDropdown(countryDropdown, countryInput, true);
             countryDropdown.classList.add('is-open');
             countryInput.setAttribute('aria-expanded', 'true');
         }
 
         function openDialList() {
             closeCountryList();
+            placeDropdown(dialDropdown, dialInput, false);
             dialDropdown.classList.add('is-open');
             dialInput.setAttribute('aria-expanded', 'true');
         }
@@ -879,8 +901,8 @@ body {
         });
 
         document.addEventListener('click', function (e) {
-            const inCountry = (countryWrap && countryWrap.contains(e.target));
-            const inDial = (dialWrap && dialWrap.contains(e.target));
+            const inCountry = (countryWrap && countryWrap.contains(e.target)) || countryDropdown.contains(e.target);
+            const inDial = (dialWrap && dialWrap.contains(e.target)) || dialDropdown.contains(e.target);
             if (!inCountry) closeCountryList();
             if (!inDial) closeDialList();
         });
@@ -937,3 +959,4 @@ body {
 })();
 </script>
 </body></html>
+
