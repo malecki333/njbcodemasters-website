@@ -251,7 +251,7 @@ body {
 .picker-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picker-item-dial { opacity: 0.78; font-size: 0.82rem; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .picker-dropdown-empty { padding: 0.55rem 0.7rem; font-size: 0.84rem; opacity: 0.78; text-align: center; }
-.flag-emoji { width: 20px; flex: 0 0 20px; text-align: center; }
+.flag-svg { width: 20px; height: 14px; display: inline-block; flex-shrink: 0; border-radius: 2px; box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.35); }
 .phone-row-group {
     display: grid !important;
     grid-template-columns: minmax(6.5rem, min(9.375rem, 34%)) minmax(0, 1fr) !important;
@@ -519,6 +519,69 @@ body {
         h1.parentNode.insertBefore(bar, h1);
     }
 
+    function countryFlagCode(value) {
+        const codes = {
+            'Österreich':'AT','Deutschland':'DE','Schweiz':'CH','Serbien':'RS','Kroatien':'HR',
+            'Bosnien und Herzegowina':'BA','Montenegro':'ME','Slowenien':'SI','Nordmazedonien':'MK',
+            'Italien':'IT','Ungarn':'HU','Niederlande':'NL','Belgien':'BE','Frankreich':'FR',
+            'Spanien':'ES','Schweden':'SE','Norwegen':'NO','Polen':'PL','Tschechien':'CZ',
+            'Slowakei':'SK','Rumänien':'RO','Bulgarien':'BG','Griechenland':'GR','Türkei':'TR',
+            'Vereinigtes Königreich':'GB','USA':'US','Kanada':'CA','Australien':'AU'
+        };
+        return codes[value] || '';
+    }
+
+    function emojiFlagCode(flag) {
+        return Array.from(flag || '').map(ch => ch.codePointAt(0))
+            .filter(cp => cp >= 0x1F1E6 && cp <= 0x1F1FF)
+            .map(cp => String.fromCharCode(cp - 0x1F1E6 + 65)).join('');
+    }
+
+    function getFlagSvg(code) {
+        const flags = {
+            AT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ed2939"/><rect y=".67" width="3" height=".67" fill="#fff"/></svg>',
+            DE: '<svg class="flag-svg" viewBox="0 0 5 3"><rect width="5" height="3" fill="#ffce00"/><rect width="5" height="2" fill="#dd0000"/><rect width="5" height="1" fill="#000"/></svg>',
+            CH: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d52b1e"/><path d="M1.35.4h.3v.45h.45v.3h-.45v.45h-.3v-.45H.9v-.3h.45z" fill="#fff"/></svg>',
+            RS: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1.33" fill="#0c4076"/><rect width="3" height=".67" fill="#c6363c"/><rect x=".65" y=".55" width=".45" height=".75" rx=".15" fill="#fff" stroke="#eab308" stroke-width=".08"/></svg>',
+            HR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#171796"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ff0000"/><rect x="1.2" y=".55" width=".6" height=".7" fill="#ff0000" stroke="#fff" stroke-width=".08"/></svg>',
+            BA: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#002395"/><polygon points=".85,0 2.35,0 2.35,2" fill="#fecb00"/></svg>',
+            ME: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#c40308"/><rect x=".12" y=".12" width="2.76" height="1.76" fill="none" stroke="#d4af37" stroke-width=".14"/><circle cx="1.5" cy="1" r=".35" fill="#d4af37"/></svg>',
+            SI: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ed1c24"/><rect width="3" height="1.33" fill="#005ce6"/><rect width="3" height=".67" fill="#fff"/></svg>',
+            MK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d20000"/><circle cx="1.5" cy="1" r=".32" fill="#ffe600"/><path d="M0 0L3 2M3 0L0 2M1.5 0v2M0 1h3" stroke="#ffe600" stroke-width=".16"/></svg>',
+            AL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e41e20"/><circle cx="1.5" cy="1" r=".32" fill="#111"/></svg>',
+            GB: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#012169"/><path d="M0 0L3 2M3 0L0 2" stroke="#fff" stroke-width=".35"/><path d="M1.5 0v2M0 1h3" stroke="#fff" stroke-width=".55"/><path d="M1.5 0v2M0 1h3" stroke="#c8102e" stroke-width=".32"/></svg>',
+            US: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#b22234"/><path d="M0 .28h3M0 .84h3M0 1.4h3M0 1.9h3" stroke="#fff" stroke-width=".16"/><rect width="1.35" height="1.08" fill="#3c3b6e"/></svg>',
+            CA: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ff0000"/><rect x=".75" width="1.5" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".32" fill="#ff0000"/></svg>',
+            BE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#000"/><rect x="1" width="1" height="2" fill="#fdda24"/><rect x="2" width="1" height="2" fill="#ef3340"/></svg>',
+            BG: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d62612"/><rect width="3" height="1.33" fill="#00966e"/><rect width="3" height=".67" fill="#fff"/></svg>',
+            CY: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><ellipse cx="1.5" cy="1.05" rx=".7" ry=".42" fill="#d47600"/></svg>',
+            CZ: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#d7141a"/><rect width="3" height="1" fill="#fff"/><polygon points="0,0 1.5,1 0,2" fill="#11457e"/></svg>',
+            DK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#c8102e"/><rect x=".85" width=".3" height="2" fill="#fff"/><rect y=".85" width="3" height=".3" fill="#fff"/></svg>',
+            EE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1.33" fill="#000"/><rect width="3" height=".67" fill="#0072ce"/></svg>',
+            FI: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect x=".8" width=".4" height="2" fill="#003580"/><rect y=".8" width="3" height=".4" fill="#003580"/></svg>',
+            FR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002395"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ed2939"/></svg>',
+            GR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#0d5eaf"/><path d="M0 .33h3M0 1h3M0 1.67h3" stroke="#fff" stroke-width=".22"/><rect width="1.1" height="1.1" fill="#0d5eaf"/><path d="M.55 0v1.1M0 .55h1.1" stroke="#fff" stroke-width=".22"/></svg>',
+            HU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#477050"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ce2939"/></svg>',
+            IE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#169b62"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ff883e"/></svg>',
+            IT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce2b37"/></svg>',
+            LV: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#9e3039"/><rect y=".75" width="3" height=".5" fill="#fff"/></svg>',
+            LT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#c1272d"/><rect width="3" height="1.33" fill="#006a44"/><rect width="3" height=".67" fill="#fdb913"/></svg>',
+            LU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#00a1de"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ed2939"/></svg>',
+            MT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1.5" height="2" fill="#fff"/><rect x="1.5" width="1.5" height="2" fill="#cf142b"/></svg>',
+            NL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#21468b"/><rect width="3" height="1.33" fill="#fff"/><rect width="3" height=".67" fill="#ae1c28"/></svg>',
+            PL: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#dc143c"/><rect width="3" height="1" fill="#fff"/></svg>',
+            PT: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#da291c"/><rect width="1.15" height="2" fill="#006600"/></svg>',
+            RO: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="1" height="2" fill="#002b7f"/><rect x="1" width="1" height="2" fill="#fcd116"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
+            SK: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ee1c25"/><rect width="3" height="1.33" fill="#0b4ea2"/><rect width="3" height=".67" fill="#fff"/></svg>',
+            ES: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg>',
+            SE: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#006aa7"/><rect x=".9" width=".35" height="2" fill="#fecc02"/><rect y=".82" width="3" height=".35" fill="#fecc02"/></svg>',
+            NO: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#ba0c2f"/><rect x=".85" width=".45" height="2" fill="#fff"/><rect y=".78" width="3" height=".45" fill="#fff"/><rect x=".97" width=".22" height="2" fill="#00205b"/><rect y=".89" width="3" height=".22" fill="#00205b"/></svg>',
+            TR: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#e30a17"/><circle cx="1.15" cy="1" r=".42" fill="#fff"/><circle cx="1.27" cy="1" r=".34" fill="#e30a17"/></svg>',
+            AU: '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#00008b"/><rect width="1.35" height="1" fill="#012169"/><path d="M.67 0v1M0 .5h1.35" stroke="#fff" stroke-width=".24"/><path d="M.67 0v1M0 .5h1.35" stroke="#c8102e" stroke-width=".14"/><circle cx="2.2" cy=".6" r=".12" fill="#fff"/><circle cx="2.2" cy="1.45" r=".14" fill="#fff"/></svg>'
+        };
+        return flags[code] || '<svg class="flag-svg" viewBox="0 0 3 2"><rect width="3" height="2" fill="#334155"/></svg>';
+    }
+
     function initCountryAndDialFilter() {
         const countryWrap = document.getElementById('countryLookupWrap');
         const countryInput = document.getElementById('countryInput');
@@ -545,11 +608,12 @@ body {
             value: o.value,
             name: o.value,
             dial: o.dataset.dial || '',
-            flag: countryFlags[o.value] || '🌐'
+            flag: countryFlags[o.value] || '🌐',
+            code: countryFlagCode(o.value)
         }));
         const dials = Array.from(dialSelect.options).filter(o => o.value).map(o => {
             const flag = (o.text.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u) || ['🌐'])[0];
-            return { dial: o.value, flag, name: o.text.replace(flag, '').trim() };
+            return { dial: o.value, flag, code: emojiFlagCode(flag), name: o.text.replace(flag, '').trim() };
         });
         let countryMatches = countries.slice();
         let dialMatches = dials.slice();
@@ -575,14 +639,14 @@ body {
         function closeDial() { dialDropdown.classList.remove('is-open'); dialInput.setAttribute('aria-expanded','false'); activeDial=-1; }
         function openCountry() { closeDial(); place(countryDropdown,countryInput,true); countryDropdown.classList.add('is-open'); countryInput.setAttribute('aria-expanded','true'); }
         function openDial() { closeCountry(); place(dialDropdown,dialInput,false); dialDropdown.classList.add('is-open'); dialInput.setAttribute('aria-expanded','true'); }
-        function flagHtml(flag) { return `<span class="flag-emoji" aria-hidden="true">${flag}</span>`; }
+        function flagHtml(code) { return getFlagSvg(code); }
         function draw(list, rows, kind) {
             list.replaceChildren();
             rows.forEach((item, i) => {
                 const li=document.createElement('li');
                 li.className='picker-dropdown-item'; li.setAttribute('role','option');
                 const left=document.createElement('span'); left.className='picker-item-left';
-                left.innerHTML=flagHtml(item.flag);
+                left.innerHTML=flagHtml(item.code);
                 const name=document.createElement('span'); name.className='picker-item-name'; name.textContent=item.name;
                 left.append(name);
                 const suffix=document.createElement('span'); suffix.className='picker-item-dial'; suffix.textContent=item.dial;
@@ -597,13 +661,13 @@ body {
         }
         function chooseCountry(item) {
             countryInput.value=item.name; countrySelect.value=item.value;
-            countryFlag.textContent=item.flag;
+            countryFlag.innerHTML=getFlagSvg(item.code);
             const match=dials.find(d=>d.dial===item.dial);
             if (match) chooseDial(match,false);
             closeCountry();
         }
         function chooseDial(item, close=true) {
-            dialInput.value=item.dial; dialSelect.value=item.dial; dialFlag.textContent=item.flag;
+            dialInput.value=item.dial; dialSelect.value=item.dial; dialFlag.innerHTML=getFlagSvg(item.code);
             if (close) closeDial();
         }
         function renderCountries(query) {
