@@ -11,7 +11,7 @@
     const language = (document.documentElement.lang || 'en').slice(0, 2);
     const messages = {
         de: {
-            title: 'VezaionGen VI AI-Assistent',
+            title: 'NJB CodeMasters AI-Chat',
             welcome: 'System bereit. Fragen Sie zu Modulen, TMS-Logistik oder dem Pilotprogramm.',
             placeholder: 'Frage eingeben...',
             send: 'Senden',
@@ -30,7 +30,7 @@
             voiceUnsupported: 'Sprachausgabe wird in diesem Browser nicht unterstützt.'
         },
         en: {
-            title: 'VezaionGen VI AI Assistant',
+            title: 'NJB CodeMasters AI-Chat',
             welcome: 'System online. Ask about modules, TMS logistics, or the Pilot Program.',
             placeholder: 'Ask a question...',
             send: 'Send',
@@ -49,7 +49,7 @@
             voiceUnsupported: 'Speech output is not supported in this browser.'
         },
         sr: {
-            title: 'VezaionGen VI AI асистент',
+            title: 'NJB CodeMasters AI-Chat',
             welcome: 'Систем активан. Питајте о модулима, ТМС логистици или Пилот програму.',
             placeholder: 'Унесите питање...',
             send: 'Пошаљи',
@@ -588,6 +588,7 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
 
 
 
