@@ -350,12 +350,11 @@
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     const speechOutputSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     const speechLocales = { de: 'de-DE', en: 'en-US', sr: 'sr-RS' };
-    const spokenBrandNames = { de: 'VezaionGen sechs', en: 'VezaionGen six', sr: 'VezaionGen шест' };
-    const normalizeRecognizedProductName = (value) => value.replace(
-        /\b(?:vezaion|vezion|vision|vesaion|везаион)[\s-]*(?:gen|generation|ген|генерација)[\s.,-]*(?:v[\s.-]*i|6|six|sixth|sechs(?:e|en)?|šest\w*|шест\w*|ви)\b/gi,
-        'VezaionGen VI'
-    );
-    const prepareSpeechText = (value) => value.replace(/\bVezaionGen\s+(?:VI|6)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
+    const spokenBrandNames = { de: 'Vezaion-Jen sechs', en: 'Vezaion-Jen six', sr: 'Vezaion-Genn šest' };
+    const normalizeRecognizedProductName = (value) => value
+        .replace(/\b(?:vezaion|vezion|vision|vesaion)[\s-]*(?:gen|generation)[\s.,-]*(?:v[\s.-]*i|6|six|sixth|sechs(?:e|en)?|šest\w*)\b/gi, 'VezaionGen VI')
+        .replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација)[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
+    const prepareSpeechText = (value) => value.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6|six(?:th)?|sechs(?:e|en)?|šest(?:a|e|i|u)?)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
     let recognition = null;
     let activeSpeechButton = null;
     let voiceStatusTimer = null;
@@ -544,5 +543,9 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
+
+
+
 
 
