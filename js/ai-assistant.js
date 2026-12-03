@@ -8,11 +8,14 @@
     const isTouchDevice = () =>
         window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 
-    const language = (document.documentElement.lang || 'en').slice(0, 2);
+    const pathLanguage = window.location.pathname.match(/^\/(de|en|sr)(?:\/|$)/i);
+    const documentLanguage = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+    const language = pathLanguage ? pathLanguage[1].toLowerCase() : documentLanguage;
     const messages = {
         de: {
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'System bereit. Fragen Sie zu Modulen, TMS-Logistik oder dem Pilotprogramm.',
+            contact: 'Kontakt',
             placeholder: 'Frage eingeben...',
             send: 'Senden',
             thinking: '> Analysiere Anfrage_',
@@ -32,6 +35,7 @@
         en: {
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'System online. Ask about modules, TMS logistics, or the Pilot Program.',
+            contact: 'Contact',
             placeholder: 'Ask a question...',
             send: 'Send',
             thinking: '> Processing query_',
@@ -51,6 +55,7 @@
         sr: {
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'Систем активан. Питајте о модулима, ТМС логистици или Пилот програму.',
+            contact: 'Контакт',
             placeholder: 'Питање…',
             send: 'Пошаљи',
             thinking: '> Обрада упита_',
@@ -69,6 +74,11 @@
         }
     };
     const text = messages[language] || messages.en;
+    const contactUrls = {
+        de: 'https://www.njbcodemasters.com/de/contact.html',
+        en: 'https://www.njbcodemasters.com/en/contact.html',
+        sr: 'https://www.njbcodemasters.com/sr/contact.html'
+    };
 
     const style = document.createElement('style');
     style.textContent = `
@@ -243,6 +253,9 @@
         .ai-send-btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
         .ai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .ai-msg-text { display: block; }
+        .ai-contact-link { display: inline-flex; align-items: center; margin-top: 8px; padding: 6px 10px; border: 1px solid rgba(0, 212, 255, 0.55); border-radius: 6px; color: #8beaff; text-decoration: underline; text-underline-offset: 2px; font-size: 0.84rem; }
+        .ai-contact-link:hover { background: rgba(0, 212, 255, 0.12); }
+        .ai-contact-link[hidden] { display: none; }
         .ai-speak-btn { display: inline-flex; width: 30px; height: 28px; align-items: center; justify-content: center; margin: 6px 0 0 auto; border: 1px solid rgba(0, 212, 255, 0.28); border-radius: 7px; background: rgba(0, 0, 0, 0.15); color: inherit; cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
         .ai-speak-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         .ai-speak-btn:hover:not(:disabled) { background: rgba(0, 212, 255, 0.18); transform: translateY(-1px); }
@@ -631,6 +644,14 @@
         const botText = document.createElement('span');
         botText.className = 'ai-msg-text';
         botText.textContent = text.thinking;
+        const contactLink = document.createElement('a');
+        contactLink.className = 'ai-contact-link';
+        contactLink.href = contactUrls[language] || contactUrls.en;
+        contactLink.target = '_blank';
+        contactLink.rel = 'noopener noreferrer';
+        contactLink.textContent = text.contact;
+        contactLink.hidden = true;
+
         const speakBtn = document.createElement('button');
         speakBtn.type = 'button';
         speakBtn.className = 'ai-speak-btn';
@@ -639,7 +660,7 @@
         speakBtn.title = speechOutputSupported ? text.speak : text.voiceUnsupported;
         speakBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4z"></path><path d="M17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"></path></svg>';
         speakBtn.addEventListener('click', () => speakReply(botText.textContent, speakBtn));
-        botBubble.append(botText, speakBtn);
+        botBubble.append(botText, contactLink, speakBtn);
         chatLog.append(botBubble);
         chatLog.scrollTop = chatLog.scrollHeight;
 
@@ -657,7 +678,11 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             const reply = typeof data.reply === 'string' && data.reply.trim() ? data.reply : text.error;
-            typeWriter(botText, reply, () => { speakBtn.disabled = !speechOutputSupported; });
+            const showContactLink = data.showContactLink === true;
+            typeWriter(botText, reply, () => {
+                contactLink.hidden = !showContactLink;
+                speakBtn.disabled = !speechOutputSupported;
+            });
         } catch (err) {
             botText.textContent = text.error + ' [' + err.message + ']';
             speakBtn.disabled = !speechOutputSupported;
@@ -694,6 +719,7 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
 
 
 
