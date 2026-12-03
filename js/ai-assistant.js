@@ -600,6 +600,7 @@
 
     const englishSpokenTerms = [
         'VezaionGen VI',
+        'VezaionGen 6',
         'NJB CodeMasters',
         'TMS',
         'MES',
@@ -652,7 +653,16 @@
         return result.replace(/\uE000(\d+)\uE001/g, (_, index) => protectedTokens[Number(index)]);
     };
 
-    const normalizeCanonicalBrand = (value) => value.replace(/(?:Vezaion\s*Gen(?:eration)?|VezaionGen|Везаион\s*Ген|ВезаионГен)\s*(?:V[\s.-]*I|6|ви)/giu, 'VezaionGen VI');
+    const stripLegalSuffix = (value) =>
+        value.replace(/\bNJB\s+CodeMasters(?:\s+d\.?\s*o\.?\s*o\.?|\s+д\.?\s*о\.?\s*о\.?)?\b/giu, 'NJB CodeMasters');
+
+    const normalizeCanonicalBrand = (value) => {
+        const normalizedProduct = value.replace(
+            /(?:Vezaion\s*Gen(?:eration)?|VezaionGen|Везаион\s*Ген|ВезаионГен)\s*(?:V[\s.-]*I|6|ви)/giu,
+            'VezaionGen VI'
+        );
+        return stripLegalSuffix(normalizedProduct);
+    };
 
     const normalizeRecognizedProductName = (value) => {
         let normalized = value.replace(/\b(?:vezaion|vezajon|wezaion|vezion|vision|visual|vesaion)\s*(?:gen|genn|jen|dschenn|džen|dzen|generation)?\s*(?:v[\s.-]*i|6|six(?:th)?|sechs(?:e|en)?|šest\w*|sest\w*|shest\w*|seis)\b/gi, 'VezaionGen VI');
@@ -661,42 +671,43 @@
     };
 
     const prepareSpeechText = (value, isEnglishSegment = false) => {
-        let out = value;
+        let out = stripLegalSuffix(value);
         if (language === 'sr' && !isEnglishSegment) {
-            out = out.replace(/\bd\.o\.o\.\b/gi, 'де о о');
+            out = out.replace(/\bd\.o\.o\.\b/gi, '');
         }
-        return out.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6)\b/gi, 'VezaionGen VI');
+        return out.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6)\b/gi, 'VezaionGen six');
     };
 
     const splitSpeechSegments = (value) => {
+        const cleanedValue = stripLegalSuffix(value);
         if (language === 'en') {
-            return [{ text: prepareSpeechText(value, true), lang: 'en-US' }];
+            return [{ text: prepareSpeechText(cleanedValue, true), lang: 'en-US' }];
         }
 
         const segments = [];
         let lastIndex = 0;
         englishTermRegex.lastIndex = 0;
 
-        for (const match of value.matchAll(englishTermRegex)) {
+        for (const match of cleanedValue.matchAll(englishTermRegex)) {
             const index = match.index ?? 0;
             if (index > lastIndex) {
-                const before = prepareSpeechText(value.slice(lastIndex, index), false);
+                const before = prepareSpeechText(cleanedValue.slice(lastIndex, index), false);
                 if (before.trim()) {
                     segments.push({ text: before, lang: speechLocales[language] || 'en-US' });
                 }
             }
             const matchedTerm = match[0];
-            const canonicalTerm = /^vezaion\s*gen/i.test(matchedTerm)
-                ? 'VezaionGen VI'
+            const spokenTerm = /^vezaion\s*gen/i.test(matchedTerm)
+                ? 'VezaionGen six'
                 : /^njb\s*codemasters$/i.test(matchedTerm)
                     ? 'NJB CodeMasters'
                     : matchedTerm;
-            segments.push({ text: canonicalTerm, lang: 'en-US' });
+            segments.push({ text: spokenTerm, lang: 'en-US' });
             lastIndex = index + matchedTerm.length;
         }
 
-        if (lastIndex < value.length) {
-            const tail = prepareSpeechText(value.slice(lastIndex), false);
+        if (lastIndex < cleanedValue.length) {
+            const tail = prepareSpeechText(cleanedValue.slice(lastIndex), false);
             if (tail.trim()) {
                 segments.push({ text: tail, lang: speechLocales[language] || 'en-US' });
             }
@@ -704,7 +715,7 @@
 
         return segments.length
             ? segments
-            : [{ text: prepareSpeechText(value, false), lang: speechLocales[language] || 'en-US' }];
+            : [{ text: prepareSpeechText(cleanedValue, false), lang: speechLocales[language] || 'en-US' }];
     };
 
     let recognition = null;
