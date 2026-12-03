@@ -17,6 +17,7 @@
             welcome: 'System bereit. Fragen Sie zu Modulen, TMS-Logistik oder dem Pilotprogramm.',
             contact: 'Kontakt',
             productPageLabel: 'VezaionGen VI Produktseite öffnen',
+            openPageLabel: 'Seite öffnen',
             placeholder: 'Frage eingeben...',
             send: 'Senden',
             thinking: '> Analysiere Anfrage_',
@@ -38,6 +39,7 @@
             welcome: 'System online. Ask about modules, TMS logistics, or the Pilot Program.',
             contact: 'Contact',
             productPageLabel: 'Open VezaionGen VI product page',
+            openPageLabel: 'Open page',
             placeholder: 'Ask a question...',
             send: 'Send',
             thinking: '> Processing query_',
@@ -59,6 +61,7 @@
             welcome: 'Систем активан. Питајте о модулима, ТМС логистици или Пилот програму.',
             contact: 'Контакт',
             productPageLabel: 'Отвори страницу производа VezaionGen VI',
+            openPageLabel: 'Отвори страницу',
             placeholder: 'Питање…',
             send: 'Пошаљи',
             thinking: '> Обрада упита_',
@@ -77,16 +80,89 @@
         }
     };
     const text = messages[language] || messages.en;
+    const baseSiteUrl = `https://www.njbcodemasters.com/${messages[language] ? language : 'en'}`;
     const contactUrls = {
         de: 'https://www.njbcodemasters.com/de/contact.html',
         en: 'https://www.njbcodemasters.com/en/contact.html',
         sr: 'https://www.njbcodemasters.com/sr/contact.html'
     };
-    const productUrls = {
-        de: 'https://www.njbcodemasters.com/de/vezaiongen-vi.html',
-        en: 'https://www.njbcodemasters.com/en/vezaiongen-vi.html',
-        sr: 'https://www.njbcodemasters.com/sr/vezaiongen-vi.html'
-    };
+
+    // Hier bei Bedarf einfach Dateinamen anpassen, falls eine Unterseite anders heißt
+    const siteLinkRules = [
+        {
+            slug: 'vezaiongen-vi.html',
+            ariaLabel: text.productPageLabel,
+            patterns: {
+                de: ['VezaionGen VI'],
+                en: ['VezaionGen VI'],
+                sr: ['VezaionGen VI']
+            }
+        },
+        {
+            slug: 'about.html',
+            patterns: {
+                de: ['Über uns'],
+                en: ['About'],
+                sr: ['О нама']
+            }
+        },
+        {
+            slug: 'pilot-program.html',
+            patterns: {
+                de: ['Pilotprogramm', 'Pilotprogramms', 'Pilotprogramme', 'Pilotprogrammen'],
+                en: ['Pilot program', 'Pilot programs'],
+                sr: ['Пилот програм', 'Пилот програма', 'Пилот програму', 'Пилот програмом']
+            }
+        },
+        {
+            slug: 'modules.html',
+            patterns: {
+                de: ['Module', 'Modulen'],
+                en: ['Modules'],
+                sr: ['Модули', 'Модула', 'Модуле', 'Модулима']
+            }
+        },
+        {
+            slug: 'roadmap.html',
+            patterns: {
+                de: ['Roadmap'],
+                en: ['Roadmap'],
+                sr: ['Мапа пута', 'Мапи пута', 'Мапу пута', 'Мапе пута']
+            }
+        },
+        {
+            slug: 'services.html',
+            patterns: {
+                de: ['Leistungen'],
+                en: ['Services'],
+                sr: ['Услуге', 'Услуга', 'Услугама']
+            }
+        },
+        {
+            slug: 'pricing.html',
+            patterns: {
+                de: ['Preise', 'Preisen'],
+                en: ['Pricing'],
+                sr: ['Цене', 'Цена', 'Ценама']
+            }
+        },
+        {
+            slug: 'portfolio.html',
+            patterns: {
+                de: ['Portfolio', 'Portfolios'],
+                en: ['Portfolio'],
+                sr: ['Портфолио', 'Портфолија', 'Портфолију']
+            }
+        },
+        {
+            slug: 'blog.html',
+            patterns: {
+                de: ['Blog', 'Blogs'],
+                en: ['Blog'],
+                sr: ['Блог', 'Блога', 'Блогу']
+            }
+        }
+    ];
 
     const style = document.createElement('style');
     style.textContent = `
@@ -445,21 +521,53 @@
     });
     autoResizeInput();
 
-    const renderProductLinks = (element, value) => {
+    const activeLangKey = messages[language] ? language : 'en';
+    const termLookup = new Map();
+    const allTerms = [];
+
+    siteLinkRules.forEach((rule) => {
+        const phrases = rule.patterns[activeLangKey] || rule.patterns.en || [];
+        phrases.forEach((phrase) => {
+            termLookup.set(phrase.toLowerCase(), {
+                href: `${baseSiteUrl}/${rule.slug}`,
+                ariaLabel: rule.ariaLabel || `${text.openPageLabel}: ${phrase}`
+            });
+            allTerms.push(phrase);
+        });
+    });
+
+    const sortedTerms = [...new Set(allTerms)].sort((a, b) => b.length - a.length);
+    const linkSplitRegex = sortedTerms.length
+        ? new RegExp(
+              `(?<![\\p{L}\\p{N}])(${sortedTerms
+                  .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+                  .join('|')})(?![\\p{L}\\p{N}])`,
+              'giu'
+          )
+        : null;
+
+    const renderSiteLinks = (element, value) => {
+        if (!linkSplitRegex) {
+            element.textContent = value;
+            return;
+        }
+
         const fragment = document.createDocumentFragment();
-        const parts = value.split(/(VezaionGen VI)/g);
+        const parts = value.split(linkSplitRegex);
 
         parts.forEach((part) => {
-            if (part === 'VezaionGen VI') {
+            if (!part) return;
+            const matchInfo = termLookup.get(part.toLowerCase());
+            if (matchInfo) {
                 const link = document.createElement('a');
                 link.className = 'ai-product-link';
-                link.href = productUrls[language] || productUrls.en;
+                link.href = matchInfo.href;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
-                link.textContent = 'VezaionGen VI';
-                link.setAttribute('aria-label', text.productPageLabel);
+                link.textContent = part;
+                link.setAttribute('aria-label', matchInfo.ariaLabel);
                 fragment.append(link);
-            } else if (part) {
+            } else {
                 fragment.append(document.createTextNode(part));
             }
         });
@@ -823,7 +931,7 @@
             const reply = normalizeCanonicalBrand(typeof data.reply === 'string' && data.reply.trim() ? data.reply : text.error);
             const showContactLink = data.showContactLink === true;
             typeWriter(botText, reply, () => {
-                renderProductLinks(botText, reply);
+                renderSiteLinks(botText, reply);
                 contactLink.hidden = !showContactLink;
                 speakBtn.disabled = !speechOutputSupported;
             });
