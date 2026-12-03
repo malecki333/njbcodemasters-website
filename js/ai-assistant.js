@@ -489,7 +489,47 @@
     const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
     const speechOutputSupported = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
     const speechLocales = { de: 'de-DE', en: 'en-US', sr: 'sr-RS' };
-    const spokenBrandNames = { de: 'Vezaion-Jen sechs', en: 'Vezaion-Jen six', sr: 'Vezaion-Genn šest' };
+
+    const englishSpokenTerms = [
+        'VezaionGen VI',
+        'NJB CodeMasters',
+        'TMS',
+        'MES',
+        'ERP',
+        'WMS',
+        'PLC',
+        'SCADA',
+        'SaaS',
+        'IoT',
+        'AI',
+        'API',
+        'GPS',
+        'CO2',
+        'CSRD',
+        'CBAM',
+        'CSV',
+        'Excel',
+        'WebGL',
+        'UI/UX',
+        'WCAG',
+        'ETA',
+        'ROI',
+        'CMS',
+        'SEO',
+        'SEM',
+        'CRO',
+        'iOS',
+        'Android'
+    ];
+
+    const englishTermRegex = new RegExp(
+        `\\b(?:${englishSpokenTerms
+            .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .sort((a, b) => b.length - a.length)
+            .join('|')})\\b`,
+        'gi'
+    );
+
     const toSerbianCyrillic = (value) => {
         const protectedTokens = [];
         let result = value.replace(/VezaionGen\s+(?:VI|6)|d\.o\.o\.|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+/gi, (token) => {
@@ -511,13 +551,61 @@
         normalized = normalized.replace(/(^|[\s.,!?])везаион[\s-]*(?:ген|генерација|џен)?[\s.,-]*(?:v[\s.-]*i|6|ви|шест[аеиу]?)(?=$|[\s.,!?])/gi, (_, prefix) => prefix + 'VezaionGen VI');
         return normalized;
     };
-    const prepareSpeechText = (value) => value.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6|six(?:th)?|sechs(?:e|en)?|šest(?:a|e|i|u)?)\b/gi, spokenBrandNames[language] || spokenBrandNames.en);
+
+    const prepareSpeechText = (value, isEnglishSegment = false) => {
+        let out = value;
+        if (language === 'sr' && !isEnglishSegment) {
+            out = out.replace(/\bd\.o\.o\.\b/gi, 'де о о');
+        }
+        return out.replace(/\bVezaion\s*Gen(?:eration)?\s*(?:V[\s.-]*I|6)\b/gi, 'VezaionGen VI');
+    };
+
+    const splitSpeechSegments = (value) => {
+        if (language === 'en') {
+            return [{ text: prepareSpeechText(value, true), lang: 'en-US' }];
+        }
+
+        const segments = [];
+        let lastIndex = 0;
+        englishTermRegex.lastIndex = 0;
+
+        for (const match of value.matchAll(englishTermRegex)) {
+            const index = match.index ?? 0;
+            if (index > lastIndex) {
+                const before = prepareSpeechText(value.slice(lastIndex, index), false);
+                if (before.trim()) {
+                    segments.push({ text: before, lang: speechLocales[language] || 'en-US' });
+                }
+            }
+            const matchedTerm = match[0];
+            const canonicalTerm = /^vezaion\s*gen/i.test(matchedTerm)
+                ? 'VezaionGen VI'
+                : /^njb\s*codemasters$/i.test(matchedTerm)
+                    ? 'NJB CodeMasters'
+                    : matchedTerm;
+            segments.push({ text: canonicalTerm, lang: 'en-US' });
+            lastIndex = index + matchedTerm.length;
+        }
+
+        if (lastIndex < value.length) {
+            const tail = prepareSpeechText(value.slice(lastIndex), false);
+            if (tail.trim()) {
+                segments.push({ text: tail, lang: speechLocales[language] || 'en-US' });
+            }
+        }
+
+        return segments.length
+            ? segments
+            : [{ text: prepareSpeechText(value, false), lang: speechLocales[language] || 'en-US' }];
+    };
+
     let recognition = null;
     let isRecording = false;
     let recognitionBaseValue = '';
     let recognitionRestartTimer = null;
     let activeSpeechButton = null;
     let voiceStatusTimer = null;
+    let speechSessionToken = 0;
 
     if (!SpeechRecognitionAPI) {
         micBtn.disabled = true;
@@ -526,6 +614,7 @@
     }
 
     const stopSpeech = () => {
+        speechSessionToken += 1;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         if (activeSpeechButton) {
             activeSpeechButton.classList.remove('is-speaking');
@@ -534,26 +623,46 @@
         activeSpeechButton = null;
     };
 
+    const findVoiceForLocale = (targetLang) => {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return null;
+        const exact = voices.find((voice) => voice.lang.toLowerCase() === targetLang.toLowerCase());
+        if (exact) return exact;
+        const prefix = targetLang.slice(0, 2).toLowerCase();
+        return voices.find((voice) => voice.lang.toLowerCase().startsWith(prefix)) || null;
+    };
+
     const speakReply = (reply, button) => {
-        if (!speechOutputSupported) return;
+        if (!speechOutputSupported || !reply || !reply.trim()) return;
         if (activeSpeechButton === button && window.speechSynthesis.speaking) {
             stopSpeech();
             return;
         }
         stopSpeech();
-        const utterance = new SpeechSynthesisUtterance(prepareSpeechText(reply));
-        utterance.lang = speechLocales[language] || 'en-US';
-        const voices = window.speechSynthesis.getVoices();
-        const localePrefix = utterance.lang.slice(0, 2).toLowerCase();
-        const preferredVoice = voices.find((voice) => voice.lang.toLowerCase() === utterance.lang.toLowerCase()) ||
-            voices.find((voice) => voice.lang.toLowerCase().startsWith(localePrefix));
-        if (preferredVoice) utterance.voice = preferredVoice;
+        const sessionId = speechSessionToken;
+        const segments = splitSpeechSegments(reply);
         activeSpeechButton = button;
         button.classList.add('is-speaking');
         button.setAttribute('aria-label', text.stopSpeaking);
-        utterance.onend = stopSpeech;
-        utterance.onerror = stopSpeech;
-        window.speechSynthesis.speak(utterance);
+
+        const speakNext = (idx) => {
+            if (sessionId !== speechSessionToken) return;
+            if (idx >= segments.length) {
+                stopSpeech();
+                return;
+            }
+            const seg = segments[idx];
+            const utterance = new SpeechSynthesisUtterance(seg.text);
+            utterance.lang = seg.lang;
+            const voice = findVoiceForLocale(seg.lang);
+            if (voice) utterance.voice = voice;
+
+            utterance.onend = () => speakNext(idx + 1);
+            utterance.onerror = () => speakNext(idx + 1);
+            window.speechSynthesis.speak(utterance);
+        };
+
+        speakNext(0);
     };
 
     const setMicListening = (listening) => {
