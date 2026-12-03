@@ -426,7 +426,6 @@
         input.style.height = 'auto';
         const inputStyle = window.getComputedStyle(input);
         const maxHeight = parseFloat(inputStyle.maxHeight) || 120;
-        const minHeight = parseFloat(inputStyle.minHeight) || 40;
         const contentHeight = input.scrollHeight;
         input.style.height = Math.min(contentHeight, maxHeight) + 'px';
         input.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
@@ -493,7 +492,7 @@
     const spokenBrandNames = { de: 'Vezaion-Jen sechs', en: 'Vezaion-Jen six', sr: 'Vezaion-Genn šest' };
     const toSerbianCyrillic = (value) => {
         const protectedTokens = [];
-        let result = value.replace(/VezaionGen\s+(?:VI|6)|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+/gi, (token) => {
+        let result = value.replace(/VezaionGen\s+(?:VI|6)|d\.o\.o\.|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|https?:\/\/\S+/gi, (token) => {
             protectedTokens.push(token);
             return `\uE000${protectedTokens.length - 1}\uE001`;
         });
@@ -656,6 +655,7 @@
         input.placeholder = text.listening;
         startRecognitionSession();
     });
+
     const sendMessage = async (rawMessage) => {
         const localizedMessage = language === 'sr' ? toSerbianCyrillic(rawMessage) : rawMessage;
         const question = localizedMessage.trim();
@@ -754,24 +754,3 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
