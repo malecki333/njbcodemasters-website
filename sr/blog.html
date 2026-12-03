@@ -83,6 +83,14 @@
             justify-content: center;
             font-size: 3.5rem;
             color: #ffffff;
+            overflow: hidden;
+        }
+
+        .blog-card__header img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .blog-card__content {
@@ -341,7 +349,7 @@
                         <line class="sun-ray" x1="1" y1="12" x2="5" y2="12"></line>
                         <line class="sun-ray" x1="19" y1="12" x2="23" y2="12"></line>
                         <line class="sun-ray" x1="4.22" y1="19.78" x2="6.34" y2="17.66"></line>
-                        <line class="sun-ray" x1="17.66" y1="6.34" x2="19.78" y2="4.22"></line>
+                        <line class="sun-ray" x1="17.66" y1="17.66" x2="19.78" y2="4.22"></line>
                     </svg>
                     <svg class="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path class="moon-crescent" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -394,7 +402,7 @@
             <div class="blog-grid" id="blogGrid">
                 <!-- Чланак 1 -->
                 <article class="blog-card" data-category="company">
-                    <div class="blog-card__header">🌉</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/gruendung-bruecke.webp" alt="Мост на заласку сунца преко реке" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -412,7 +420,7 @@
 
                 <!-- Чланак 2 -->
                 <article class="blog-card" data-category="platform">
-                    <div class="blog-card__header">🧩</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/plattform-architektur.webp" alt="Индустријско постројење приказано као повезана слагалица" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -430,7 +438,7 @@
 
                 <!-- Чланак 3 -->
                 <article class="blog-card" data-category="security">
-                    <div class="blog-card__header">🛡️</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/industrielle-sicherheit.webp" alt="Плави штит састављен од делова слагалице испред фабрике" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -448,7 +456,7 @@
 
                 <!-- Чланак 4 -->
                 <article class="blog-card" data-category="ai">
-                    <div class="blog-card__header">🤝</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/ki-zusammenarbeit.webp" alt="Пословно руковање између вештачке интелигенције и људи" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -466,7 +474,7 @@
 
                 <!-- Чланак 5 -->
                 <article class="blog-card" data-category="logistics">
-                    <div class="blog-card__header">🚚</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/logistik-management.webp" alt="Дигитално управљање логистиком у дистрибутивном центру" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -484,7 +492,7 @@
 
                 <!-- Чланак 6 -->
                 <article class="blog-card" data-category="ai">
-                    <div class="blog-card__header">📊</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/industrial-analytics.webp" alt="Контролне табле индустријске аналитике на лаптопу" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -502,7 +510,7 @@
 
                 <!-- Чланак 7 -->
                 <article class="blog-card" data-category="robotics">
-                    <div class="blog-card__header">🤖</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/digital-twin-robotik.webp" alt="Роботика и симулација дигиталног близанца у фабрици" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -520,7 +528,7 @@
 
                 <!-- Чланак 8 -->
                 <article class="blog-card" data-category="esg">
-                    <div class="blog-card__header">🌱</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/esg-nachhaltigkeit.webp" alt="Показатељи одрживости и млада биљка у индустријском постројењу" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
@@ -538,7 +546,7 @@
 
                 <!-- Чланак 9 -->
                 <article class="blog-card" data-category="integration">
-                    <div class="blog-card__header">🔌</div>
+                    <div class="blog-card__header"><img src="../assets/images/blog/systemintegration.webp" alt="Повезани стари системи и интеграција у облак у фабрици" loading="lazy" decoding="async"></div>
                     <div class="blog-card__content">
                         <div class="blog-card__meta">
                             <span>📅 Новембар 2026</span>
