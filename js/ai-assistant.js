@@ -16,6 +16,7 @@
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'System bereit. Fragen Sie zu Modulen, TMS-Logistik oder dem Pilotprogramm.',
             contact: 'Kontakt',
+            productPageLabel: 'VezaionGen VI Produktseite öffnen',
             placeholder: 'Frage eingeben...',
             send: 'Senden',
             thinking: '> Analysiere Anfrage_',
@@ -36,6 +37,7 @@
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'System online. Ask about modules, TMS logistics, or the Pilot Program.',
             contact: 'Contact',
+            productPageLabel: 'Open VezaionGen VI product page',
             placeholder: 'Ask a question...',
             send: 'Send',
             thinking: '> Processing query_',
@@ -56,6 +58,7 @@
             title: 'NJB CodeMasters AI-Chat',
             welcome: 'Систем активан. Питајте о модулима, ТМС логистици или Пилот програму.',
             contact: 'Контакт',
+            productPageLabel: 'Отвори страницу производа VezaionGen VI',
             placeholder: 'Питање…',
             send: 'Пошаљи',
             thinking: '> Обрада упита_',
@@ -78,6 +81,11 @@
         de: 'https://www.njbcodemasters.com/de/contact.html',
         en: 'https://www.njbcodemasters.com/en/contact.html',
         sr: 'https://www.njbcodemasters.com/sr/contact.html'
+    };
+    const productUrls = {
+        de: 'https://www.njbcodemasters.com/de/vezaiongen-vi.html',
+        en: 'https://www.njbcodemasters.com/en/vezaiongen-vi.html',
+        sr: 'https://www.njbcodemasters.com/sr/vezaiongen-vi.html'
     };
 
     const style = document.createElement('style');
@@ -256,6 +264,8 @@
         .ai-contact-link { display: inline-flex; align-items: center; margin-top: 8px; padding: 6px 10px; border: 1px solid rgba(0, 212, 255, 0.55); border-radius: 6px; color: #8beaff; text-decoration: underline; text-underline-offset: 2px; font-size: 0.84rem; }
         .ai-contact-link:hover { background: rgba(0, 212, 255, 0.12); }
         .ai-contact-link[hidden] { display: none; }
+        .ai-product-link { color: #8beaff; text-decoration: underline; text-decoration-color: rgba(0, 212, 255, 0.65); text-underline-offset: 2px; }
+        .ai-product-link:hover { color: #ffffff; }
         .ai-speak-btn { display: inline-flex; width: 30px; height: 28px; align-items: center; justify-content: center; margin: 6px 0 0 auto; border: 1px solid rgba(0, 212, 255, 0.28); border-radius: 7px; background: rgba(0, 0, 0, 0.15); color: inherit; cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
         .ai-speak-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         .ai-speak-btn:hover:not(:disabled) { background: rgba(0, 212, 255, 0.18); transform: translateY(-1px); }
@@ -436,6 +446,28 @@
     });
     autoResizeInput();
 
+    const renderProductLinks = (element, value) => {
+        const fragment = document.createDocumentFragment();
+        const parts = value.split(/(VezaionGen VI)/g);
+
+        parts.forEach((part) => {
+            if (part === 'VezaionGen VI') {
+                const link = document.createElement('a');
+                link.className = 'ai-product-link';
+                link.href = productUrls[language] || productUrls.en;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'VezaionGen VI';
+                link.setAttribute('aria-label', text.productPageLabel);
+                fragment.append(link);
+            } else if (part) {
+                fragment.append(document.createTextNode(part));
+            }
+        });
+
+        element.replaceChildren(fragment);
+    };
+
     const typeWriter = (element, fullText, onComplete) => {
         element.textContent = '';
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -472,6 +504,8 @@
         result = result.replace(/[a-zčćđšžA-ZČĆĐŠŽ]/g, (letter) => letters[letter] || upperLetters[letter] || letter);
         return result.replace(/\uE000(\d+)\uE001/g, (_, index) => protectedTokens[Number(index)]);
     };
+
+    const normalizeCanonicalBrand = (value) => value.replace(/(?:Vezaion\s*Gen(?:eration)?|VezaionGen|Везаион\s*Ген|ВезаионГен)\s*(?:V[\s.-]*I|6|ви)/giu, 'VezaionGen VI');
 
     const normalizeRecognizedProductName = (value) => {
         let normalized = value.replace(/\b(?:vezaion|vezajon|wezaion|vezion|vision|visual|vesaion)\s*(?:gen|genn|jen|dschenn|džen|dzen|generation)?\s*(?:v[\s.-]*i|6|six(?:th)?|sechs(?:e|en)?|šest\w*|sest\w*|shest\w*|seis)\b/gi, 'VezaionGen VI');
@@ -677,9 +711,10 @@
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            const reply = typeof data.reply === 'string' && data.reply.trim() ? data.reply : text.error;
+            const reply = normalizeCanonicalBrand(typeof data.reply === 'string' && data.reply.trim() ? data.reply : text.error);
             const showContactLink = data.showContactLink === true;
             typeWriter(botText, reply, () => {
+                renderProductLinks(botText, reply);
                 contactLink.hidden = !showContactLink;
                 speakBtn.disabled = !speechOutputSupported;
             });
@@ -719,6 +754,8 @@
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
     });
 })();
+
+
 
 
 
