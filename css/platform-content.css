@@ -1173,3 +1173,14 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+
+/* Keep the featured demo copy readable on the light theme's dark membrane. */
+:root[data-theme="light"] #demo-video .demo-video__featured {
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    color: #1f2937;
+}
+:root[data-theme="light"] #demo-video .demo-video__featured :is(.demo-video__copy, h3, p) {
+    color: #1f2937;
+}
